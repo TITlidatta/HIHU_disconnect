@@ -122,3 +122,150 @@
 .form {
   @include stack(14px);
 }
+.push {
+  margin-right: auto;
+}
+.muted {
+  color: var(--text-2);
+  @include text(12.5px, 19px);
+}
+.form {
+  @include stack(14px);
+}
+.line {
+  @include row(10px);
+  justify-content: space-between;
+}
+.badges {
+  @include row(6px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 46%;
+}
+.under {
+  @include row(6px);
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.mode {
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px 22px;
+  max-height: 300px;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  legend {
+    float: left;
+    grid-column: 1 / -1;
+    padding: 0;
+    font-weight: 600;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    @include row(8px);
+    justify-content: space-between;
+    min-height: 32px;
+  }
+  label {
+    @include row(8px);
+    flex: 1;
+    min-height: 32px;
+    cursor: pointer;
+  }
+}
+.found {
+  @include stack(8px);
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  p {
+    margin: 0;
+  }
+  ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .badges {
+    justify-content: flex-start;
+    max-width: none;
+  }
+}
+.askbox {
+  @include card;
+  @include row(12px);
+  padding: 12px 14px;
+  textarea {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    resize: vertical;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+  &:focus-within {
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+}
+.thread {
+  @include stack(14px);
+}
+.routed {
+  @include stack(12px);
+  padding: 14px 16px;
+  border: 1.5px solid var(--ai-dot);
+  border-radius: 16px;
+  background: var(--ai-bg);
+  p {
+    margin: 0;
+  }
+  > .line strong {
+    color: var(--ai-text);
+  }
+}
+.picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+  > div {
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--bg-surface);
+  }
+  small {
+    display: block;
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+  }
+}
+.wrong {
+  @include row(10px);
+  flex-wrap: wrap;
+}
+.move {
+  @include row(12px);
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.on {
+  display: inline-block;
+  margin: 6px 0 0 44px;
+  @include text(12.5px, 24px);
+}

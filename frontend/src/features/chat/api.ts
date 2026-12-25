@@ -47,7 +47,7 @@ export type Try = {
 }; // prettier-ignore
 export type Assistant = {
   id: string; name: string; icon: IconName; description: string; instructions: string; tools: string[]; model: string;
-  builtin: boolean; enabled: boolean; version: number;
+  builtin: boolean; enabled: boolean; version: number; permissions: string[];
 }; // prettier-ignore
 export type ChatDetail = ChatInfo & { messages: Message[] };
 
