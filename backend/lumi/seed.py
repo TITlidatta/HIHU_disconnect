@@ -11,7 +11,20 @@ from typing import Any
 
 from . import clock, config, db
 from .ai import models
-from .features import audit, calendar, documents, files, meetings, notes, reminders, runs, tasks
+from .features import (
+    assistants,
+    audit,
+    calendar,
+    documents,
+    files,
+    meetings,
+    notes,
+    reminders,
+    runs,
+    tasks,
+    workflows,
+)
+from .flows.graph import Graph
 from .timeutil import to_local
 
 ZONE = "Asia/Kolkata"
@@ -174,6 +187,7 @@ def load_seed() -> bool:
         _documents(places)
         _meetings(now)
         _memories(now)
+        _workflows(now, monday, places)
     return True
 
 
@@ -435,3 +449,73 @@ def _memories(now: datetime) -> None:
         )
     db.update("memories", ids[3], conflict_with=ids[4])
     db.update("memories", ids[4], conflict_with=ids[3])
+
+
+def _workflows(now: datetime, monday: int, places: dict[str, Path]) -> None:
+    """One own assistant and two workflows. They are off, so nothing starts by itself in a first look."""
+    planner = assistants.create_assistant(
+        assistants.AssistantIn(
+            name="Weekly planner",
+            description="Looks at the week ahead and suggests what to do when.",
+            instructions="Look at the calendar and the open tasks of the week. Suggest a plan, day by day, and name what will not fit.",
+            tools=["list_events", "search_tasks"],
+        )
+    )["id"]
+
+    def graph(steps: list[dict[str, Any]], links: list[tuple[str, str, str]]) -> Graph:
+        return Graph.model_validate(
+            {"steps": steps, "links": [{"source": a, "target": b, "port": p} for a, b, p in links]}
+        )
+
+    send = workflows.create_workflow(
+        workflows.NewWorkflow(
+            name="Write down the recap",
+            graph=graph(
+                [
+                    {"id": "s1", "type": "trigger", "x": 40, "y": 60, "triggers": [{"id": "t1", "kind": "workflow", "workflow": ""}]},
+                    {"id": "s2", "type": "action", "x": 280, "y": 60, "tool": "create_note", "args": {"title": "Recap of {{today}}", "body": "{{result}}"}},
+                ],
+                [("s1", "s2", "next")],
+            ),
+        )
+    )["id"]  # fmt: skip
+
+    def recap(day: str, weekday: int, approval: bool) -> Graph:
+        trigger = {
+            "id": "t1", "kind": "schedule", "start_local": at(now, monday + 7 + weekday, "16:00"), "tz": ZONE,
+            "repeat": {"freq": "weekly", "interval": 1, "days": [day]},
+        }  # fmt: skip
+        extra = [{"id": "t2", "kind": "file", "on": False, "folder": str(places["alpha"] / "Reports"), "pattern": "*.md"}, {"id": "t3", "kind": "event", "on": False, "title": "Alpha steering"}]  # fmt: skip
+        steps: list[dict[str, Any]] = [
+            {"id": "s1", "type": "trigger", "x": 40, "y": 140, "triggers": [trigger, *(extra if approval else [])]},
+            {"id": "s2", "type": "assistant", "x": 280, "y": 40, "assistant": planner, "prompt": "Summarise my week from the calendar and the tasks", "save": "summary"},
+            {"id": "s3", "type": "variable", "x": 280, "y": 200, "var": "team", "value": "Rohan Mehta\nNeha Kapoor"},
+            {"id": "s4", "type": "condition", "x": 520, "y": 120, "var": "summary", "op": "not_empty"},
+            {"id": "s6", "type": "loop", "x": 1000 if approval else 760, "y": 40, "items": "team", "item": "person"},
+            {"id": "s7", "type": "action", "x": 1240 if approval else 1000, "y": 40, "tool": "create_task", "args": {"title": "Send the recap to {{person}}"}},
+            {"id": "s8", "type": "end", "x": 760, "y": 240},
+        ]  # fmt: skip
+        links = [("s1", "s2", "next"), ("s1", "s3", "next"), ("s2", "s4", "next"), ("s3", "s4", "next"), ("s4", "s8", "no"), ("s6", "s7", "each")]  # fmt: skip
+        if approval:
+            steps.append({"id": "s5", "type": "approval", "x": 760, "y": 40, "text": "Use this recap?\n\n{{summary}}", "minutes": 10})  # fmt: skip
+            links += [("s4", "s5", "yes"), ("s5", "s6", "next")]
+        else:
+            links += [("s4", "s6", "yes")]
+        return graph(steps, links)
+
+    w = workflows.create_workflow(workflows.NewWorkflow(name="Weekly recap", graph=recap("friday", 4, False)))
+    for n, (g, note) in enumerate(
+        (
+            (recap("friday", 4, True), "Added approval step"),
+            (recap("thursday", 3, True), "Moved to Thursday"),
+        ),
+        1,
+    ):
+        workflows.save_version(w["id"], workflows.Edit(name="Weekly recap", graph=g, version=n, note=note))
+    # The other one starts when the recap ends.
+    first = workflows.graph_of(workflows._load(send))
+    first.steps[0].triggers[0].workflow = w["id"]
+    workflows.save_version(
+        send,
+        workflows.Edit(name="Write down the recap", graph=first, version=1, note="Starts after the recap"),
+    )

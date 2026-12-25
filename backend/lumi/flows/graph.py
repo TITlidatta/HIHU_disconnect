@@ -391,11 +391,15 @@ def as_text(g: Graph) -> str:
         out += (
             [f"  {trigger_words(t)}{'' if t.on else ' (off)'}" for t in s.triggers]
             if s.type == "trigger" and s.triggers
-            else [f"  {words(s)}"]
+            else ["  " + words(s).replace("\n", "\n  ")]
         )
         if s.type == "assistant":
             out.append(f"  done by {db.scalar('SELECT name FROM assistants WHERE id=?', s.assistant) or '?'}")
-        out += [f"  {k.replace('_', ' ')}: {v}" for k, v in s.args.items() if v and s.type == "action"]
+        out += [
+            f"  {k.replace('_', ' ')}: {v}".replace("\n", "\n  ")
+            for k, v in s.args.items()
+            if v and s.type == "action"
+        ]
         if s.type in ("assistant", "action", "subflow") and s.save:
             out.append(f"  result in {s.save}")
         out += [
