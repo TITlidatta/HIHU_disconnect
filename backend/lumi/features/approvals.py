@@ -51,9 +51,10 @@ def create(
     risk: str,
     risk_words: str,
     link: str,
+    minutes: int = 0,
 ) -> str:
     approval_id = db.new_id("o")
-    ends = clock.now() + timedelta(minutes=config.current.get("approval_minutes"))
+    ends = clock.now() + timedelta(minutes=minutes or config.current.get("approval_minutes"))
     db.insert(
         "approvals", id=approval_id, title=title, who=who, asked=asked[:500], icon=icon, lines=lines, rule=rule, rule_words=rule_words,
         risk=risk, risk_words=risk_words, link=link, at=clock.iso(), expires_at=clock.iso(ends),
@@ -67,6 +68,7 @@ def create(
 async def wait(approval_id: str) -> str:
     """approved, denied, would (keep it as a dry run) or expired. Being cancelled takes the request back."""
     event = waiting[approval_id]
+    jobs.parked(True)
     try:
         while (row := load(approval_id))["status"] == "waiting":
             left = (clock.parse(row["expires_at"]) - clock.now()).total_seconds()
@@ -82,6 +84,7 @@ async def wait(approval_id: str) -> str:
         _close(approval_id, "cancelled")
         raise
     finally:
+        jobs.parked(False)
         waiting.pop(approval_id, None)
 
 
