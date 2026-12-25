@@ -8,7 +8,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from lumi import clock, config, db
+from lumi.ai import gateway
 from lumi.app import create_app
+
+from .fakes import Script
 
 TOKEN = "test-token"
 
@@ -29,3 +32,19 @@ def api(cfg: config.Config) -> Iterator[TestClient]:
         yield client
     clock.travel(timedelta())
     db.close()
+
+
+@pytest.fixture
+def model(no_real_model: None, monkeypatch: pytest.MonkeyPatch) -> Script:
+    script = Script()
+    monkeypatch.setattr(gateway, "factory", script)
+    return script
+
+
+@pytest.fixture(autouse=True)
+def no_real_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    def never(model_id: str, max_tokens: int) -> None:
+        raise AssertionError("A test tried to reach a real model")
+
+    monkeypatch.setattr(gateway, "real_model", never)
+    monkeypatch.setattr(gateway, "factory", never)

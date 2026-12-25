@@ -15,6 +15,7 @@ export const navGroups: NavItem[][] = [
     { to: '/calendar', label: 'Calendar', icon: 'calendar' },
     { to: '/files', label: 'Files', icon: 'folder-open' },
   ],
+  [{ to: '/jobs', label: 'Jobs', icon: 'timer', badge: 'active_jobs' }],
   [{ to: '/settings', label: 'Settings', icon: 'settings' }],
 ];
 export const allNav = () => navGroups.flat();
