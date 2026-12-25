@@ -8,7 +8,7 @@ import { useDebounced, useZone } from '@/lib/hooks';
 import { mergeFields } from '@/lib/merge';
 import { useAppSelector, useToast } from '@/store';
 import { ConflictDialog } from '@/ui/ConflictDialog';
-import { useLayer } from '@/ui/Dialog';
+import { useLayer, useReturnFocus } from '@/ui/Dialog';
 import { Button, Field, IconButton, kit, LinkButton, Notice } from '@/ui/kit';
 import { useAddEventMutation, useCheckEventQuery, useSaveEventMutation, useUnderstandQuery, type EventDetail, type EventFields, type Occurrence, type Scope } from './api'; // prettier-ignore
 import s from './calendar.module.scss';
@@ -100,6 +100,7 @@ export function EventEditor({
   const failure = adding.error ?? saving.error;
   const problem = failure ? asProblem(failure) : null;
   useLayer(onClose);
+  useReturnFocus();
 
   const text = useDebounced(phrase.trim(), 300);
   const understood = useUnderstandQuery({ text, tz: f.tz }, { skip: !text || text === agreed });

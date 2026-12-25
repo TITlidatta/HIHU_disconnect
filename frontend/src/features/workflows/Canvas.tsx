@@ -245,7 +245,7 @@ export function Canvas({
                           {result === 'done' ? 'OK' : runStepWords[result][1]}
                         </Badge>
                       )}
-                    </span>
+                    </span>{' '}
                     <span className={s.words}>{words(x)}</span>
                   </button>
                   {x.type !== 'trigger' && <i className={s.dot} style={{ left: -6, top: H / 2 - 6 }} />}

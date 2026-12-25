@@ -56,18 +56,27 @@ def answer(messages: list, model: str) -> object:
         ]
     if last.type == "human" and "delete the first task" in text.lower():
         return [("search_tasks", {})]
-    if last.type == "tool" and (found := re.search(r"\bid=(\S+)", text)) and len(messages) < 6:
+    asked = str(next((m.content for m in reversed(messages) if m.type == "human"), ""))
+    tried = any(c["name"] == "delete_task" for m in messages for c in getattr(m, "tool_calls", []))
+    if last.type == "tool" and "delete" in asked and not tried and (found := re.search(r"\bid=(\S+)", text)):
         return [("delete_task", {"task_id": found[1].strip(",;)")})]
     if last.type == "tool":
         return "I added the task." if "added" in text.lower() or "created" in text.lower() else "Finished."
     return "Three things changed in the **Alpha** plan this week:\n\n- The cutover window moved.\n- Rollback now reopens writes after the smoke tests.\n- Rohan owns the dashboard switch."
 
 
+marks = {"n": 0}
 broken = {"actions": 1}  # the first run fails in one step, so it can be resumed
 
 
 def by_task(head: str) -> object:
     """Fixed answers for the assistants that fill in a form."""
+    if head.startswith("You mark the answer"):
+        marks["n"] += 1
+        return {
+            "why": "It does what was asked, with a small gap.",
+            "mark": (9, 8, 10, 7, 9, 8, 6)[marks["n"] % 7],
+        }
     if "every decision" in head:
         return {"decisions": [{"text": "Keep the old cluster for 30 days", "line": 13}]}
     if "every action" in head:

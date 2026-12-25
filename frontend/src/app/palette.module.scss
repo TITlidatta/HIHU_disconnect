@@ -1,0 +1,81 @@
+.field {
+  @include row(10px);
+  padding: 0 14px;
+  border: 1.5px solid var(--focus);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+}
+.list {
+  height: min(380px, 50vh);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  li {
+    @include row(10px);
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    span {
+      @include ellipsis;
+    }
+    &[aria-selected='true'] {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+    }
+    &[data-group] {
+      position: relative;
+      margin-top: 28px;
+      &::before {
+        content: attr(data-group);
+        position: absolute;
+        top: -22px;
+        left: 12px;
+        @include label;
+      }
+    }
+  }
+}
+.help {
+  max-height: 60vh;
+  overflow: auto;
+  > div {
+    columns: 2;
+    column-gap: 28px;
+    padding: 6px;
+  }
+  section {
+    margin-bottom: 18px;
+    break-inside: avoid;
+  }
+  h3 {
+    margin: 0 0 6px;
+    @include label;
+  }
+  dl {
+    margin: 0;
+  }
+  dl > div {
+    @include row(12px);
+    min-height: 30px;
+  }
+  dt {
+    @include row(4px);
+    flex: 0 0 130px;
+  }
+  dd {
+    margin: 0;
+    @include text(13px, 18px);
+  }
+}

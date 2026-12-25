@@ -7,10 +7,10 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
-    "lint": "eslint src tests --max-warnings 0",
-    "format": "prettier --write src tests",
+    "lint": "eslint src tests e2e --max-warnings 0",
+    "format": "prettier --write src tests e2e",
     "test": "vitest run",
-    "e2e": "playwright test",
+    "e2e": "npm run build && playwright test",
     "icons": "node --experimental-strip-types scripts/icons.ts"
   },
   "dependencies": {

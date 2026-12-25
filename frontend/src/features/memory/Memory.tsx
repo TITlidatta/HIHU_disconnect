@@ -167,7 +167,7 @@ export default function Memory() {
                             <Badge tone="warn">needs your choice</Badge>
                             <Button
                               size="sm"
-                              aria-label={`Keep “${i.text}”`}
+                              aria-label={`Keep this: “${i.text}”`}
                               onClick={() => void choose({ id: i.id, keep: i.id })}
                             >
                               Keep this
@@ -179,7 +179,7 @@ export default function Memory() {
                             <Button
                               size="sm"
                               variant="ghost"
-                              aria-label={`Use “${i.text}” again`}
+                              aria-label={`Use again: “${i.text}”`}
                               onClick={() => void restore(i.id)}
                             >
                               Use again

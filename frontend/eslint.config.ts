@@ -20,4 +20,5 @@ export default tseslint.config(
     },
   },
   { files: ['src/api/http.ts', 'tests/**'], rules: { 'no-restricted-globals': 'off' } },
+  { files: ['e2e/**'], rules: { 'no-console': 'off' } },
 );

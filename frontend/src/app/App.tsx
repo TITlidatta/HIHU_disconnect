@@ -1,6 +1,7 @@
 import { lazy, useEffect } from 'react';
-import { createBrowserRouter, Navigate, RouterProvider, type RouteObject } from 'react-router';
+import { createBrowserRouter, Navigate, RouterProvider, useRouteError, type RouteObject } from 'react-router';
 import { useAppSelector } from '@/store';
+import { useScreenCrashedMutation } from '@/api/system';
 import { Connect } from '@/features/connect/Connect';
 import { Button } from '@/ui/kit';
 import { StatePanel } from '@/ui/states';
@@ -32,11 +33,20 @@ const Audit = lazy(() => import('@/features/safety/Audit'));
 const Privacy = lazy(() => import('@/features/safety/Privacy'));
 const Models = lazy(() => import('@/features/models/Models'));
 const Usage = lazy(() => import('@/features/usage/Usage'));
+const Report = lazy(() => import('@/features/usage/Report'));
+const Quality = lazy(() => import('@/features/quality/Quality'));
 const Jobs = lazy(() => import('@/features/jobs/Jobs'));
 const Schedule = lazy(() => import('@/features/jobs/Schedule'));
 const Files = lazy(() => import('@/features/files/Files'));
 
+/** Tells the backend which kind of error it was and on which screen, nothing else. */
 function Crashed() {
+  const error = useRouteError();
+  const [tell] = useScreenCrashedMutation();
+  useEffect(() => {
+    const kind = error instanceof Error && /^[A-Za-z]{1,80}$/.test(error.name) ? error.name : 'Error';
+    void tell({ error: kind, screen: location.pathname });
+  }, [error, tell]);
   return (
     <main role="alert">
       <StatePanel
@@ -52,7 +62,10 @@ function Crashed() {
   );
 }
 const NotFound = () => (
-  <StatePanel art="missing" title="This page does not exist" text="Pick an area on the left to carry on." />
+  <>
+    <h1 className="sr-only">Not found</h1>
+    <StatePanel art="missing" title="This page does not exist" text="Pick an area on the left to carry on." />
+  </>
 );
 
 export const routes: RouteObject[] = [
@@ -88,6 +101,8 @@ export const routes: RouteObject[] = [
       { path: 'privacy', element: <Privacy /> },
       { path: 'memory', element: <Memory /> },
       { path: 'usage', element: <Usage /> },
+      { path: 'usage/report', element: <Report /> },
+      { path: 'quality', element: <Quality /> },
       { path: 'models', element: <Models /> },
       { path: 'settings', element: <Settings /> },
       { path: '*', element: <NotFound /> },

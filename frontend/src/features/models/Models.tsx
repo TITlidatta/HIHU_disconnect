@@ -174,7 +174,7 @@ export default function Models() {
                           {m.place !== 0 && (
                             <Button
                               size="sm"
-                              aria-label={`Make ${m.id} the default`}
+                              aria-label={`Make default: ${m.id}`}
                               loading={making.isLoading && making.originalArgs === m.id && 'Checking'}
                               disabled={making.isLoading}
                               onClick={() => void choose(m.id)}

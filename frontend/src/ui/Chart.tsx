@@ -17,7 +17,7 @@ const H = 220;
 const PAD = { left: 52, right: 16, top: 14, bottom: 28 };
 
 /** The drawing is as wide as its card, so text keeps its size. */
-function useWidth() {
+export function useWidth() {
   const ref = useRef<HTMLElement>(null);
   const [width, setWidth] = useState(640);
   useEffect(() => {
@@ -146,7 +146,7 @@ export function LineChart({
   );
 }
 
-function DataTable({
+export function DataTable({
   points,
   format,
   unit,

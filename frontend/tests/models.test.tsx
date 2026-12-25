@@ -43,7 +43,7 @@ it('keeps the default and says what was checked when the new model does not work
   const user = userEvent.setup();
   show(<Models />);
   expect(await screen.findAllByText('$20.00')).toHaveLength(2);
-  await user.click(screen.getByRole('button', { name: 'Make claude-haiku-5-5 the default' }));
+  await user.click(screen.getByRole('button', { name: 'Make default: claude-haiku-5-5' }));
   const dialog = await screen.findByRole('dialog', { name: 'Cannot make claude-haiku-5-5 the default' });
   expect(dialog).toHaveTextContent('The default stays claude-opus-5-6');
   expect(dialog).toHaveTextContent('Test call: No answer after 20 s');

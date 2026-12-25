@@ -32,7 +32,7 @@ def main() -> None:
 
         config.current = cfg
         init_storage()
-        print(load_seed())
+        print("Demo data added." if load_seed() else "There is already data here, so no demo data was added.")
     port = cfg.get("port")
     print(f"\n  Lumi is at http://127.0.0.1:{port}\n  Your access token is LUMI_TOKEN in {config.ENV_FILE}\n")
     if not cfg.api_key:

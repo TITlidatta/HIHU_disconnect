@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from '@/lib/cx';
 import { Icon, type IconName } from './Icon';
@@ -31,6 +31,18 @@ export function useLayer(onClose: () => void, open = true) {
       document.removeEventListener('keydown', onKey, true);
     };
   }, [open]);
+}
+
+/** For side panels: closing one puts the keyboard back where it was. */
+export function useReturnFocus() {
+  const [before] = useState(() => document.activeElement as HTMLElement | null);
+  useEffect(
+    () => () => {
+      // Only when nothing else has taken the focus in the meantime.
+      if (before?.isConnected && document.activeElement === document.body) before.focus();
+    },
+    [before],
+  );
 }
 
 type Props = {
