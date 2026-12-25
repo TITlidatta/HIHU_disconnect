@@ -10,7 +10,7 @@ from typing import Any
 
 from . import clock, config, db
 from .ai import models
-from .features import audit, calendar, files, notes, reminders, tasks
+from .features import audit, calendar, documents, files, notes, reminders, tasks
 from .timeutil import to_local
 
 ZONE = "Asia/Kolkata"
@@ -167,6 +167,7 @@ def load_seed() -> bool:
         _events(now, monday)
         _reminders(now, monday)
         _calls(now)
+        _documents(places)
     return True
 
 
@@ -334,3 +335,14 @@ def _calls(now: datetime) -> None:
                 status="ok", error="", **usage, cost_nano=models.cost(model, usage), ms=rng.randint(1800, 9000),
             )  # fmt: skip
     audit.write("Lumi", "Example data loaded", "Allowed", detail=json.dumps({"calls": "example costs"}))
+
+
+def _documents(places: dict[str, Path]) -> None:
+    for path in places.values():
+        documents.start_index(str(path.resolve()))
+    for question, expected in (
+        ("Who owns the dashboard switch?", "Rohan owns the dashboard switch"), ("How long do we keep the old cluster?", "30 days"),
+        ("When does the lease end?", "31 August"), ("How long does Beacon run each night?", "14 minutes"),
+        ("Which partners have not confirmed the webhooks?", "14 of 19"), ("How large is the deposit for the flat?", "90,000 INR"),
+    ):  # fmt: skip
+        documents.add_question(documents.Expected(question=question, expected=expected))

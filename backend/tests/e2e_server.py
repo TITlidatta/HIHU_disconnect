@@ -8,10 +8,10 @@ import tempfile
 import uvicorn
 
 from lumi import config
-from lumi.ai import gateway
+from lumi.ai import embed, gateway
 from lumi.app import create_app
 
-from .fakes import Script
+from .fakes import Script, fake_vectors
 
 
 def main() -> None:
@@ -28,6 +28,7 @@ def main() -> None:
     script = Script(delay=0.03)
     script.answer = answer
     gateway.factory = script
+    embed.vectors = fake_vectors
     app = create_app(cfg)
     try:
         from lumi import seed

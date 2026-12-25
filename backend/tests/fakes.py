@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
+import re
 from collections.abc import AsyncIterator, Callable, Iterator
 from typing import Any
 
+import numpy as np
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
@@ -110,3 +113,12 @@ class Form:
             "parsed": self.schema.model_validate(step) if isinstance(step, dict) else None,
             "parsing_error": None,
         }
+
+
+def fake_vectors(texts: list[str]) -> np.ndarray:
+    """Words hashed into a vector: same words, near vectors. No model file is needed."""
+    out = np.zeros((len(texts), 256), np.float32)
+    for i, t in enumerate(texts):
+        for w in re.findall(r"\w+", t.lower()):
+            out[i, int(hashlib.md5(w.encode()).hexdigest(), 16) % 256] += 1
+    return out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
