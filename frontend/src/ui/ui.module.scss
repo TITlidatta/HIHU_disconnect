@@ -1,0 +1,659 @@
+/* The shared kit: atoms and molecules from the design document. */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.icon {
+  flex: none;
+}
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+.btn {
+  @include row(8px);
+  justify-content: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--primary-text);
+  @include text(13.5px, 20px, 600);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--instant) ease-out,
+    border-color var(--instant) ease-out;
+  &:disabled {
+    background: var(--idle-bg);
+    border-color: transparent;
+    color: var(--text-3);
+    cursor: not-allowed;
+  }
+}
+.sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.lg {
+  height: 44px;
+  padding: 0 20px;
+}
+.wide {
+  width: 100%;
+}
+.primary:not(:disabled) {
+  background: var(--primary);
+  color: var(--primary-ink);
+  &:hover {
+    background: var(--primary-hover);
+  }
+}
+.secondary:not(:disabled) {
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+  &:hover {
+    background: var(--primary-soft);
+  }
+}
+.ghost:not(:disabled) {
+  padding-inline: 10px;
+  &:hover {
+    background: var(--primary-soft);
+  }
+}
+.danger:not(:disabled) {
+  background: var(--bad-bg);
+  border-color: color-mix(in srgb, var(--bad-dot) 55%, transparent);
+  color: var(--bad-text);
+  &:hover {
+    background: color-mix(in srgb, var(--bad-bg) 80%, var(--bad-dot));
+  }
+}
+.iconBtn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex: none;
+}
+
+.field {
+  @include stack(6px);
+  min-width: 0;
+  > label,
+  > .labelText {
+    @include text(13px, 18px, 600);
+  }
+}
+.required {
+  color: var(--bad-dot);
+}
+.control {
+  @include row(10px);
+  min-height: 38px;
+  padding: 0 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--text-3);
+  &:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 0;
+  }
+  input,
+  select,
+  textarea {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    &::placeholder {
+      color: var(--text-3);
+    }
+    &:disabled {
+      color: var(--text-3);
+      cursor: not-allowed;
+    }
+  }
+  input,
+  select {
+    height: 36px;
+  }
+  select option {
+    background: var(--bg-surface);
+    color: var(--text);
+  }
+  textarea {
+    padding: 8px 0;
+    resize: vertical;
+  }
+  &:has(:disabled) {
+    background: var(--bg-sunken);
+  }
+}
+.controlBad {
+  background: var(--bad-bg);
+  border-color: var(--bad-dot);
+}
+.help {
+  @include text(12px, 17px);
+  color: var(--text-3);
+}
+.error {
+  @include row(5px);
+  @include text(12px, 17px);
+  color: var(--bad-text);
+}
+
+.badge {
+  @include row(6px);
+  display: inline-flex;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 99px;
+  @include text(11.5px, 16px, 600);
+  white-space: nowrap;
+  &::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+.square {
+  border-radius: 7px;
+  height: 22px;
+  padding: 0 8px;
+  &::before {
+    display: none;
+  }
+}
+@each $tone in ok, warn, bad, info, ai, idle, ask {
+  .#{$tone} {
+    background: var(--#{$tone}-bg);
+    color: var(--#{$tone}-text);
+    &::before {
+      background: var(--#{$tone}-dot);
+    }
+  }
+}
+.teal {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+.outline {
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+  &::before {
+    display: none;
+  }
+}
+
+.chip {
+  @include row(6px);
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  @include text(13px, 18px, 500);
+  white-space: nowrap;
+  cursor: pointer;
+  &:hover {
+    background: var(--primary-soft);
+  }
+  &[aria-pressed='true'] {
+    background: var(--primary-soft);
+    border-color: var(--focus);
+    color: var(--primary-text);
+    font-weight: 600;
+  }
+}
+.kbd {
+  padding: 1px 7px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  @include text(11px, 16px, 600);
+  color: var(--text-2);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  @include text(11px, 14px, 700);
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--idle-dot);
+  cursor: pointer;
+  transition: background var(--quick);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 3px auto auto 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform var(--quick);
+  }
+  &[aria-checked='true'] {
+    background: var(--teal-600);
+    &::after {
+      transform: translateX(16px);
+    }
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+.check {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--teal-600);
+  cursor: pointer;
+}
+
+.card {
+  @include card;
+  padding: 18px 20px;
+  min-width: 0;
+}
+.cardHead {
+  @include row(12px);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  h2 {
+    @include text(15px, 22px, 700);
+  }
+}
+.pageHead {
+  @include row(12px);
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  h1 {
+    @include text(21px, 28px, 700);
+    letter-spacing: -0.01em;
+  }
+  p {
+    @include text(12.5px, 19px);
+    color: var(--text-2);
+  }
+}
+.actions {
+  @include row(8px);
+  flex-wrap: wrap;
+}
+
+.tabs {
+  @include row(22px);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  button {
+    height: 38px;
+    padding: 0 2px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    @include text(13.5px, 20px, 500);
+    color: var(--text-2);
+    white-space: nowrap;
+    cursor: pointer;
+    &[aria-selected='true'] {
+      color: var(--primary-text);
+      border-color: var(--teal-600);
+      font-weight: 600;
+    }
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+}
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg-sunken);
+  button {
+    height: 32px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    @include text(13px, 18px, 600);
+    color: var(--text-2);
+    cursor: pointer;
+    &[aria-checked='true'] {
+      background: var(--bg-surface);
+      color: var(--primary-text);
+      box-shadow: var(--level-1);
+    }
+  }
+}
+
+.tableWrap {
+  @include card;
+  padding: 0;
+  overflow: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  th {
+    height: 36px;
+    padding: 0 14px;
+    text-align: left;
+    background: var(--bg-sunken);
+    @include label;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  td {
+    height: 54px;
+    padding: 6px 14px;
+    border-top: 1px solid var(--border);
+    @include text(13px, 19px);
+  }
+  tbody tr[aria-selected='true'] {
+    background: var(--primary-soft);
+  }
+}
+.compact td {
+  height: 40px;
+}
+
+.pager {
+  @include row(6px);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  @include text(12.5px, 19px);
+  color: var(--text-2);
+  button[aria-current='page'] {
+    background: var(--primary);
+    color: var(--primary-ink);
+  }
+}
+
+.progress {
+  height: 7px;
+  border-radius: 99px;
+  background: var(--idle-bg);
+  overflow: hidden;
+  div {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--teal-600);
+    transition: width var(--base) ease-out;
+  }
+}
+
+.state {
+  @include stack(6px);
+  align-items: center;
+  justify-content: center;
+  padding: 36px 20px;
+  text-align: center;
+  h2,
+  h3 {
+    @include text(15px, 22px, 700);
+  }
+  p {
+    @include text(13px, 20px);
+    color: var(--text-2);
+    max-width: 440px;
+  }
+  .actions {
+    margin-top: 10px;
+    justify-content: center;
+  }
+}
+.skeleton {
+  animation: fade var(--quick) ease-out;
+}
+.skeletonRow {
+  @include row(14px);
+  height: 54px;
+  padding: 0 16px;
+  border-top: 1px solid var(--border);
+  &:first-child {
+    border-top: 0;
+  }
+  span {
+    border-radius: 99px;
+    height: 10px;
+    background: linear-gradient(90deg, var(--idle-bg) 25%, var(--border) 50%, var(--idle-bg) 75%) 0 0 / 200%
+      100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+  span:nth-child(1) {
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+  }
+  span:nth-child(2) {
+    width: 38%;
+  }
+  span:nth-child(3) {
+    width: 70px;
+    height: 20px;
+    margin-left: auto;
+  }
+}
+
+.notice {
+  @include row(12px);
+  align-items: flex-start;
+  padding: 10px 14px;
+  border-radius: 10px;
+  @include text(13px, 19px);
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
+  svg {
+    margin-top: 1px;
+  }
+}
+.noticeBox {
+  border: 1px solid currentColor;
+  border-radius: 16px;
+  padding: 14px 18px;
+}
+.linkBtn {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--scrim);
+  overflow: auto;
+  animation: fade var(--base) ease-out;
+}
+.dialog {
+  width: min(100%, 480px);
+  padding: 22px 24px;
+  background: var(--bg-surface);
+  border-radius: 16px;
+  box-shadow: var(--level-4);
+  animation: rise var(--base) ease-out;
+  &:focus {
+    outline: none;
+  }
+}
+.dialogWide {
+  width: min(100%, 760px);
+}
+.dialogHead {
+  @include row(14px);
+  align-items: flex-start;
+  margin-bottom: 14px;
+  h2 {
+    @include text(16px, 24px, 700);
+  }
+  p {
+    @include text(13px, 20px);
+    color: var(--text-2);
+  }
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
+}
+.tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.dialogFoot {
+  @include row(8px);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.toasts {
+  position: fixed;
+  right: 22px;
+  bottom: 88px;
+  z-index: 60;
+  @include stack(8px);
+  width: 340px;
+  pointer-events: none;
+}
+.toast {
+  @include row(12px);
+  padding: 11px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--idle-dot);
+  border-radius: 12px;
+  box-shadow: var(--level-3);
+  pointer-events: auto;
+  animation: rise var(--base) ease-out;
+  @include text(13px, 19px);
+  span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+@each $tone in ok, warn, bad, info {
+  .toast_#{$tone} {
+    border-left-color: var(--#{$tone}-dot);
+  }
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  @include text(13px, 19px);
+  dt {
+    color: var(--text-2);
+  }
+  dd {
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}
+.rows > * {
+  @include row(12px);
+  min-height: 54px;
+  padding: 8px 0;
+  & + * {
+    border-top: 1px solid var(--border);
+  }
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  strong {
+    display: block;
+    @include text(13.5px, 20px, 600);
+    overflow-wrap: anywhere;
+  }
+  small {
+    display: block;
+    @include text(12px, 17px);
+    color: var(--text-3);
+    overflow-wrap: anywhere;
+  }
+}
+.mono {
+  @include mono;
+}
+.drawer {
+  @include card;
+  padding: 18px 20px;
+  align-self: start;
+}
+@media (max-width: 1279px) {
+  .drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 40;
+    width: min(400px, 100vw);
+    overflow-y: auto;
+    border-radius: 16px 0 0 16px;
+    box-shadow: var(--level-4);
+    animation: rise var(--base) ease-out;
+  }
+}
