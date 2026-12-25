@@ -15,6 +15,13 @@ const Calendar = lazy(() => import('@/features/calendar/Calendar'));
 const Documents = lazy(() => import('@/features/documents/Documents'));
 const Ask = lazy(() => import('@/features/documents/Ask'));
 const DocQuality = lazy(() => import('@/features/documents/Quality'));
+const Runs = lazy(() => import('@/features/runs/Runs'));
+const Run = lazy(() => import('@/features/runs/Run'));
+const CompareRuns = lazy(() => import('@/features/runs/Compare'));
+const Assistants = lazy(() => import('@/features/assistants/Assistants'));
+const Meetings = lazy(() => import('@/features/assistants/Meetings'));
+const Present = lazy(() => import('@/features/assistants/Present'));
+const Memory = lazy(() => import('@/features/memory/Memory'));
 const Models = lazy(() => import('@/features/models/Models'));
 const Usage = lazy(() => import('@/features/usage/Usage'));
 const Jobs = lazy(() => import('@/features/jobs/Jobs'));
@@ -57,6 +64,13 @@ export const routes: RouteObject[] = [
       { path: 'documents', element: <Documents /> },
       { path: 'documents/ask', element: <Ask /> },
       { path: 'documents/quality', element: <DocQuality /> },
+      { path: 'runs', element: <Runs /> },
+      { path: 'runs/:id', element: <Run /> },
+      { path: 'runs/:id/compare/:other', element: <CompareRuns /> },
+      { path: 'assistants', element: <Assistants /> },
+      { path: 'assistants/meetings/:id?', element: <Meetings /> },
+      { path: 'assistants/present', element: <Present /> },
+      { path: 'memory', element: <Memory /> },
       { path: 'usage', element: <Usage /> },
       { path: 'models', element: <Models /> },
       { path: 'settings', element: <Settings /> },

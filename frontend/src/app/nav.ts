@@ -16,7 +16,12 @@ export const navGroups: NavItem[][] = [
     { to: '/files', label: 'Files', icon: 'folder-open' },
   ],
   [{ to: '/documents', label: 'Documents', icon: 'book-open' }],
-  [{ to: '/jobs', label: 'Jobs', icon: 'timer', badge: 'active_jobs' }],
+  [
+    { to: '/jobs', label: 'Jobs', icon: 'timer', badge: 'active_jobs' },
+    { to: '/runs', label: 'Runs', icon: 'git-branch' },
+    { to: '/assistants', label: 'Assistants', icon: 'bot' },
+  ],
+  [{ to: '/memory', label: 'Memory', icon: 'brain' }],
   [
     { to: '/usage', label: 'Usage & cost', icon: 'coins' },
     { to: '/models', label: 'Models', icon: 'cpu' },

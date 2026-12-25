@@ -45,6 +45,8 @@ def answer(messages: list, model: str) -> object:
     last = messages[-1]
     if messages[0].content.startswith("You answer questions from the user's own documents"):
         return from_documents(last.content)
+    if (form := by_task(str(messages[0].content))) is not None:
+        return form
     text = last.content if isinstance(last.content, str) else ""
     if last.type == "human" and "add a task" in text.lower():
         return [
@@ -53,6 +55,54 @@ def answer(messages: list, model: str) -> object:
     if last.type == "tool":
         return "I added the task."
     return "Three things changed in the **Alpha** plan this week:\n\n- The cutover window moved.\n- Rollback now reopens writes after the smoke tests.\n- Rohan owns the dashboard switch."
+
+
+broken = {"actions": 1}  # the first run fails in one step, so it can be resumed
+
+
+def by_task(head: str) -> object:
+    """Fixed answers for the assistants that fill in a form."""
+    if "every decision" in head:
+        return {"decisions": [{"text": "Keep the old cluster for 30 days", "line": 13}]}
+    if "every action" in head:
+        if broken["actions"]:
+            broken["actions"] -= 1
+            return TimeoutError()
+        due = "2026-12-31T17:00"
+        return {
+            "actions": [
+                {"title": "Send the new window to Helio Foods", "owner": "Meera", "due": due, "line": 9},
+                {"title": "Fix the rollback page", "owner": "Rohan", "due": "", "line": 11},
+            ]
+        }
+    if "main topics" in head:
+        return {
+            "topics": [
+                {"name": "Partner webhooks", "decided": True, "line": 3},
+                {"name": "Rollback owner", "decided": False, "line": 10},
+            ]
+        }
+    if "Write a summary of the meeting" in head:
+        return "The team cuts over on Saturday night and keeps the old cluster for 30 days. Helio Foods hears about it on Friday."
+    if "short presentation" in head:
+        points = ["Window 22:00 to 02:00 IST", "Rollback reopens writes", "Helio informed by Friday"]
+        return {
+            "title": "Alpha steering",
+            "kicker": "Alpha · Steering",
+            "slides": [
+                {
+                    "title": f"Cutover on Saturday night, part {i}",
+                    "bullets": points,
+                    "notes": "Say who is on call.",
+                }
+                for i in (1, 2, 3)
+            ],
+        }
+    if "reply to an email" in head:
+        return "Hi Priya,\n\n16:00 on Friday works for me. I will send the forecast before the call.\n\nThanks,\nMeera"
+    if "Compare two things remembered" in head:
+        return {"relation": "different", "merged": ""}
+    return None
 
 
 def from_documents(text: str) -> dict:

@@ -1,0 +1,38 @@
+.col {
+  @include stack;
+  min-width: 0;
+}
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(270px, 1fr);
+  gap: 16px;
+  align-items: start;
+  @include narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pick {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.quote {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--bg-sunken);
+}
+.muted {
+  color: var(--text-2);
+  @include text(12.5px, 19px);
+}
+.add {
+  @include row(10px);
+  > :first-child {
+    flex: 1;
+  }
+}

@@ -296,12 +296,16 @@
   @include stack(12px);
   padding: 18px 20px;
   min-width: 0;
+  > .btn {
+    align-self: flex-start;
+  }
 }
 .cardHead {
   @include row(12px);
   justify-content: space-between;
   flex-wrap: wrap;
   h2 {
+    @include row(8px);
     @include text(15px, 22px, 700);
   }
 }
