@@ -22,6 +22,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from . import __version__, config, db, features
 from .clock import iso
 from .errors import ApiError
+from .features import health
 
 log = logging.getLogger("lumi")
 DIST = config.ROOT / "frontend" / "dist"
@@ -61,11 +62,13 @@ def create_app(cfg: config.Config, *, background: bool = True) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         tasks: list[asyncio.Task[Any]] = []
+        begun = health.starting()
         for m in modules:
             if hasattr(m, "recover"):
                 m.recover()
             if background and hasattr(m, "background"):
                 tasks.append(asyncio.create_task(m.background()))
+        health.started(begun)
         yield
         for m in modules:
             if hasattr(m, "shutdown"):

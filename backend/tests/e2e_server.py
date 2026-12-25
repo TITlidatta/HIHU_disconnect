@@ -63,11 +63,18 @@ def answer(messages: list, model: str) -> object:
     return "Three things changed in the **Alpha** plan this week:\n\n- The cutover window moved.\n- Rollback now reopens writes after the smoke tests.\n- Rohan owns the dashboard switch."
 
 
+marks = {"n": 0}
 broken = {"actions": 1}  # the first run fails in one step, so it can be resumed
 
 
 def by_task(head: str) -> object:
     """Fixed answers for the assistants that fill in a form."""
+    if head.startswith("You mark the answer"):
+        marks["n"] += 1
+        return {
+            "why": "It does what was asked, with a small gap.",
+            "mark": (9, 8, 10, 7, 9, 8, 6)[marks["n"] % 7],
+        }
     if "every decision" in head:
         return {"decisions": [{"text": "Keep the old cluster for 30 days", "line": 13}]}
     if "every action" in head:

@@ -244,7 +244,7 @@ async def erase(data: Erase) -> dict[str, bool]:
         db.run("PRAGMA foreign_keys=ON")
     db.run("VACUUM")
     db.run("PRAGMA wal_checkpoint(TRUNCATE)")
-    for name in FOLDERS:
+    for name in (*FOLDERS, "backups", "crash-reports"):
         shutil.rmtree(config.current.data_dir / name, ignore_errors=True)
     for m in feature_modules():
         if hasattr(m, "setup"):
