@@ -75,13 +75,16 @@ describe('windowed list', () => {
         }
       />,
     );
+    let spent = performance.now() - started; // only the list itself, not the slow searches of this test
     expect(screen.getAllByRole('row').length).toBeLessThan(40);
     const row = screen.getAllByRole('row')[0]!;
     act(() => row.focus());
+    const jumped = performance.now();
     fireEvent.keyDown(row, { key: 'End' });
+    spent += performance.now() - jumped;
     expect(screen.getByText('Row 10000')).toBeInTheDocument();
     expect(screen.getAllByRole('row').length).toBeLessThan(60);
-    expect(performance.now() - started).toBeLessThan(1500);
+    expect(spent).toBeLessThan(1000);
   });
 });
 

@@ -1,7 +1,8 @@
 /* The comparison screen part. The diff package finds the changes; how they are shown is ours. */
 import { diffLines, diffWordsWithSpace } from 'diff';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { cx } from '@/lib/cx';
+import { LinkButton } from './kit';
 import s from './diff.module.scss';
 
 export type Row = { kind: 'same' | 'add' | 'del' | 'edit'; left: string; right: string };
@@ -89,5 +90,45 @@ export function SideBySide({
         </table>
       </div>
     </div>
+  );
+}
+
+/** Everything in one column, for short texts with one thing per line. Lines without a space in front are
+    headings: of the parts that did not change, only the heading above a change is shown at first. */
+export function WordDiff({ before, after, label }: { before: string; after: string; label: string }) {
+  const { rows } = useMemo(() => diffRows(before, after), [before, after]);
+  const [all, setAll] = useState(false);
+  const heading = (r: Row) => r.kind === 'same' && !r.left.startsWith(' ');
+  const shown = rows.filter((r, i) => {
+    if (all || r.kind !== 'same') return true;
+    if (!heading(r)) return false;
+    const next = rows.findIndex((x, j) => j > i && heading(x));
+    return rows.slice(i + 1, next < 0 ? undefined : next).some((x) => x.kind !== 'same');
+  });
+  return (
+    <>
+      <div className={cx(s.scroll, s.one)} tabIndex={0} role="region" aria-label={label}>
+        {shown.map((r, i) => (
+          <p key={i} className={cx(r.kind === 'add' && s.add, r.kind === 'del' && s.del)}>
+            {r.kind === 'same' && r.left}
+            {r.kind === 'add' && (
+              <>
+                + <ins>{r.right}</ins>
+              </>
+            )}
+            {r.kind === 'del' && (
+              <>
+                − <del>{r.left}</del>
+              </>
+            )}
+            {r.kind === 'edit' &&
+              diffWordsWithSpace(r.left, r.right).map((p, j) =>
+                p.removed ? <del key={j}>{p.value}</del> : p.added ? <ins key={j}>{p.value}</ins> : p.value,
+              )}
+          </p>
+        ))}
+      </div>
+      <LinkButton onClick={() => setAll(!all)}>{all ? 'Only what changed' : 'Show everything'}</LinkButton>
+    </>
   );
 }

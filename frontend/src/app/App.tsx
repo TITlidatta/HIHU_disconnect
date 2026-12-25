@@ -19,6 +19,10 @@ const Runs = lazy(() => import('@/features/runs/Runs'));
 const Run = lazy(() => import('@/features/runs/Run'));
 const CompareRuns = lazy(() => import('@/features/runs/Compare'));
 const Assistants = lazy(() => import('@/features/assistants/Assistants'));
+const AskBox = lazy(() => import('@/features/assistants/AskBox'));
+const Workflows = lazy(() => import('@/features/workflows/Workflows'));
+const Builder = lazy(() => import('@/features/workflows/Builder'));
+const WorkflowHistory = lazy(() => import('@/features/workflows/History'));
 const Meetings = lazy(() => import('@/features/assistants/Meetings'));
 const Present = lazy(() => import('@/features/assistants/Present'));
 const Memory = lazy(() => import('@/features/memory/Memory'));
@@ -71,6 +75,10 @@ export const routes: RouteObject[] = [
       { path: 'runs', element: <Runs /> },
       { path: 'runs/:id', element: <Run /> },
       { path: 'runs/:id/compare/:other', element: <CompareRuns /> },
+      { path: 'ask', element: <AskBox /> },
+      { path: 'workflows', element: <Workflows /> },
+      { path: 'workflows/:id', element: <Builder /> },
+      { path: 'workflows/:id/history', element: <WorkflowHistory /> },
       { path: 'assistants', element: <Assistants /> },
       { path: 'assistants/meetings/:id?', element: <Meetings /> },
       { path: 'assistants/present', element: <Present /> },

@@ -2,8 +2,8 @@ import { api, qs } from '@/api/api';
 import type { IconName } from '@/ui/Icon';
 import type { Tone } from '@/ui/kit';
 
-export type RunStatus = 'waiting' | 'running' | 'done' | 'partly' | 'failed' | 'cancelled';
-export type StepStatus = 'waiting' | 'running' | 'done' | 'failed' | 'paused';
+export type RunStatus = 'waiting' | 'running' | 'done' | 'partly' | 'failed' | 'cancelled' | 'undone';
+export type StepStatus = 'waiting' | 'running' | 'done' | 'failed' | 'paused' | 'skipped' | 'undone';
 export type RunItem = {
   id: number; kind: string; title: string; assistant: string; status: RunStatus; root: number; parent: number | null; relation: '' | 'replay' | 'branch';
   link: string; started_at: string; finished_at: string | null; main: boolean; ms: number; cost_nano: number; steps_done: number; steps_total: number;
@@ -14,7 +14,7 @@ export type RunStep = {
   error: string; ms: number; cost_nano: number; copied: boolean; started_at: string | null;
 }; // prettier-ignore
 export type RunDetail = RunItem & {
-  steps: RunStep[]; models: string[]; options: { instructions?: Record<string, string>; model?: string };
+  steps: RunStep[]; models: string[]; options: { instructions?: Record<string, string>; model?: string; simulate?: boolean; note?: string };
   family: { id: number; relation: string; status: RunStatus; main: number; started_at: string }[];
 }; // prettier-ignore
 type Short = { status: StepStatus; ms: number; cost_nano: number; copied: boolean };
@@ -30,6 +30,7 @@ export const runWords: Record<RunStatus, [Tone, string]> = {
   partly: ['bad', 'Partly failed'],
   failed: ['bad', 'Failed'],
   cancelled: ['idle', 'Stopped'],
+  undone: ['bad', 'Undone'],
 };
 export const stepWords: Record<StepStatus, [Tone, string]> = {
   waiting: ['idle', 'Waiting'],
@@ -37,6 +38,8 @@ export const stepWords: Record<StepStatus, [Tone, string]> = {
   done: ['ok', 'Done'],
   failed: ['bad', 'Failed'],
   paused: ['warn', 'Paused'],
+  skipped: ['idle', 'Skipped'],
+  undone: ['warn', 'Undone'],
 };
 export const isBusy = (r?: { status: RunStatus | '' }) => r?.status === 'running' || r?.status === 'waiting';
 const after = ['Runs', 'Jobs', 'Meetings', 'Workflows'] as const;

@@ -17,6 +17,8 @@ export function ApprovalDialog({ a, onClose }: { a: Approval; onClose: () => voi
   const left = Math.max(0, Math.ceil((Date.parse(a.expires_at) - now) / 1000));
   const over = left === 0;
   const people = a.lines.length > 0 && a.lines.every(([, v]) => v === a.lines[0]![1]) && a.icon === 'send';
+  // A question the user wrote as a step of a workflow. It changes nothing itself, so there is no dry run of it.
+  const ownStep = a.rule === 'Workflow';
   const decide = async (approve: boolean, dry = false) => {
     const r = await answer({ id: a.id, approve, dry });
     if (r.error) toast('bad', `${asProblem(r.error).message} ${asProblem(r.error).hint}`);
@@ -24,7 +26,7 @@ export function ApprovalDialog({ a, onClose }: { a: Approval; onClose: () => voi
   };
   return (
     <Dialog
-      title={`Lumi wants to ${a.title.charAt(0).toLowerCase()}${a.title.slice(1)}`}
+      title={ownStep ? a.title : `Lumi wants to ${a.title.charAt(0).toLowerCase()}${a.title.slice(1)}`}
       sub={
         <>
           {a.who}
@@ -43,9 +45,11 @@ export function ApprovalDialog({ a, onClose }: { a: Approval; onClose: () => voi
         ) : (
           <>
             <span className={s.push}>
-              <LinkButton disabled={answering.isLoading} onClick={() => void decide(false, true)}>
-                Preview as a dry run
-              </LinkButton>
+              {!ownStep && (
+                <LinkButton disabled={answering.isLoading} onClick={() => void decide(false, true)}>
+                  Preview as a dry run
+                </LinkButton>
+              )}
             </span>
             <Button
               variant="danger"
