@@ -1,4 +1,6 @@
-import { test as base, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { test as base, expect, type Page } from '@playwright/test';
+import type { AxeResults } from 'axe-core';
 
 export { expect };
 export const TOKEN = 'e2e-token';
@@ -27,3 +29,11 @@ export const test = base.extend<{ theme: string; signedIn: void }>({
     { auto: true },
   ],
 });
+/** Fails when axe finds anything in what is on screen right now, open windows included. */
+export async function clean(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze();
+  expect(words(violations)).toEqual([]);
+}
+export const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+export const words = (found: AxeResults['violations']) =>
+  found.map((v) => `${v.impact} ${v.id}: ${v.nodes.slice(0, 5).map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`); // prettier-ignore

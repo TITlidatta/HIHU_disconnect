@@ -62,7 +62,10 @@ function Crashed() {
   );
 }
 const NotFound = () => (
-  <StatePanel art="missing" title="This page does not exist" text="Pick an area on the left to carry on." />
+  <>
+    <h1 className="sr-only">Not found</h1>
+    <StatePanel art="missing" title="This page does not exist" text="Pick an area on the left to carry on." />
+  </>
 );
 
 export const routes: RouteObject[] = [

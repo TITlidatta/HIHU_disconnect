@@ -20,8 +20,9 @@ import { listen } from './shortcuts';
 import { Notifier } from './Notifier';
 import { Toasts } from './Toasts';
 
-const Palette = lazy(() => import('./Palette'));
-const Shortcuts = lazy(() => import('./Palette').then((m) => ({ default: m.Shortcuts })));
+const loadPalette = () => import('./Palette');
+const Palette = lazy(loadPalette);
+const Shortcuts = lazy(() => loadPalette().then((m) => ({ default: m.Shortcuts })));
 const ApprovalPopup = lazy(() => import('@/features/safety/ApprovalDialog'));
 
 /** Polls often while work is running or the link is down, calmly otherwise. */
@@ -115,6 +116,11 @@ export function Shell() {
       }),
     [navigate],
   );
+  // Loaded ahead of time, or the first letters typed after Ctrl K would be lost.
+  useEffect(() => {
+    const t = setTimeout(() => void loadPalette(), 1000);
+    return () => clearTimeout(t);
+  }, []);
   const title = current(pathname)?.label ?? 'Lumi';
 
   // The new page title is announced, and keyboard focus starts at the content.
@@ -123,7 +129,10 @@ export function Shell() {
   }, [title]);
   const seen = useRef(pathname);
   useEffect(() => {
-    if (seen.current !== pathname) main.current?.focus({ preventScroll: true });
+    const at = document.activeElement;
+    // A field that took the focus itself, or a window opened while the page was loading, keeps it.
+    const taken = main.current?.contains(at) || document.querySelector('[role="dialog"]');
+    if (seen.current !== pathname && !taken) main.current?.focus({ preventScroll: true });
     seen.current = pathname;
   }, [pathname]);
 
@@ -213,13 +222,12 @@ export function Shell() {
         <button
           type="button"
           className={s.search}
-          aria-label="Ask or search"
+          aria-label="Ask or search Ctrl K"
           aria-keyshortcuts="Control+K"
           onClick={() => setOver('palette')}
         >
           <Icon name="search" size={15} />
-          <span>Ask or search</span>
-          <Kbd>Ctrl K</Kbd>
+          <span>Ask or search</span> <Kbd>Ctrl K</Kbd>
         </button>
         <StatusPill banners={banners} onRetry={() => void status.refetch()} />
         {data && (

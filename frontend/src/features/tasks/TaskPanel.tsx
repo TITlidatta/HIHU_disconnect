@@ -8,7 +8,7 @@ import { useZone } from '@/lib/hooks';
 import { mergeFields } from '@/lib/merge';
 import { useAppSelector, useToast } from '@/store';
 import { ConflictDialog } from '@/ui/ConflictDialog';
-import { useLayer } from '@/ui/Dialog';
+import { useLayer, useReturnFocus } from '@/ui/Dialog';
 import { Button, Field, IconButton, kit, Notice } from '@/ui/kit';
 import {
   useAddTaskMutation,
@@ -60,6 +60,7 @@ export function TaskPanel({
   const [restore] = useRestoreTaskMutation();
   const tries = useAppSelector((x) => x.session.tries['task']);
   useLayer(onClose);
+  useReturnFocus();
   const form = useForm<Form>({
     resolver: zodResolver(schema),
     defaultValues: {

@@ -213,7 +213,7 @@ it('explains a memory, settles a conflict and deletes', async () => {
   show(<Memory />);
   expect(await screen.findByText('“nothing before 11”')).toBeVisible();
   expect(screen.getByText(/Calendar assistant \(6 times\)/)).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Keep “Short answers”' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Keep this: “Short answers”' }));
   expect(await screen.findByText(/you chose the other one/)).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Delete “Prefers meetings after 11:00”' }));
   await waitFor(() => expect(screen.queryByText('Prefers meetings after 11:00')).toBeNull());

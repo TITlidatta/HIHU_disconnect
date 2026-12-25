@@ -68,7 +68,6 @@ export function MonthGrid({
                 key={d}
                 id={`day-${d}`}
                 role="gridcell"
-                aria-label={`${longDay(d)}, ${list.length} ${list.length === 1 ? 'event' : 'events'}`}
                 aria-current={d === now ? 'date' : undefined}
                 tabIndex={d === cursor ? 0 : -1}
                 className={cx(s.day, d.slice(0, 7) !== month.slice(0, 7) && s.other, d === now && s.today)}
@@ -76,7 +75,10 @@ export function MonthGrid({
                 onKeyDown={(e) => keys(e, d)}
                 onDoubleClick={() => onNew(d)}
               >
-                <span>{Number(d.slice(8))}</span>
+                <span aria-hidden="true">{Number(d.slice(8))}</span>
+                <b className="sr-only">
+                  {`${longDay(d)}, ${list.length} ${list.length === 1 ? 'event' : 'events'}`}
+                </b>
                 {list.slice(0, SHOWN).map((o) => (
                   <EventBlock
                     key={keyOf(o)}

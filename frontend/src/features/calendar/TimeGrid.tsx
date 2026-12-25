@@ -98,7 +98,7 @@ export function TimeGrid({ days, items, zone, picked, cursor, onCursor, onOpen, 
       <div className={s.scroll} ref={scroll} role="rowgroup">
         {hours.map((hour) => (
           <div key={hour} className={s.hours} role="row">
-            <div role="rowheader">{hour > 0 && `${hour}:00`}</div>
+            <div role="rowheader">{hour > 0 ? `${hour}:00` : <span className="sr-only">0:00</span>}</div>
             {days.map((d) => (
               <div
                 key={d}

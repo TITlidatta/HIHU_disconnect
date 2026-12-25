@@ -36,6 +36,8 @@ function WhatIf({ d }: { d: ReportData }) {
   const toast = useToast();
   const share = within(out, budget * 1e9);
   const tone = share >= 0.8 ? 'ok' : share >= 0.4 ? 'warn' : 'bad';
+  // Say what will most likely happen, never “stay within budget” in bold when that is unlikely.
+  const likely = share >= 0.5 ? 'stay within budget' : 'go over budget';
   return (
     <Card title="What if my budget were…">
       <strong className={s.big}>${budget}</strong>
@@ -43,7 +45,7 @@ function WhatIf({ d }: { d: ReportData }) {
         type="range"
         className={s.slider}
         aria-label="Monthly budget in dollars"
-        aria-valuetext={`$${budget}: you stay within it ${chance(share)}`}
+        aria-valuetext={`$${budget}: you ${likely} ${chance(share >= 0.5 ? share : 1 - share)}`}
         min={0}
         max={max}
         step={step}
@@ -51,7 +53,7 @@ function WhatIf({ d }: { d: ReportData }) {
         onChange={(e) => setBudget(Number(e.target.value))}
       />
       <Notice tone={tone} icon={tone === 'ok' ? 'circle-check' : 'triangle-alert'} boxed>
-        At ${budget} you would <strong>stay within budget</strong> {chance(share)}.
+        At ${budget} you would <strong>{likely}</strong> {chance(share >= 0.5 ? share : 1 - share)}.
       </Notice>
       {budget * 1e9 !== d.budget_nano && budget >= 0.5 && (
         <Button

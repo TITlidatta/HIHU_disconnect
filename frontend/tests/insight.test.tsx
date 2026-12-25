@@ -74,7 +74,7 @@ it('explains the month and the next quarter, answers the budget slider, and find
   expect(screen.getByRole('heading', { name: 'Next quarter: April to June 2026' })).toBeVisible();
   expect(screen.getByRole('img', { name: /likely end between \$48.00 and \$79.00/ })).toBeVisible();
   const slider = screen.getByRole('slider', { name: 'Monthly budget in dollars' });
-  expect(slider).toHaveAttribute('aria-valuetext', expect.stringContaining('almost no'));
+  expect(slider).toHaveAttribute('aria-valuetext', expect.stringContaining('go over budget in nearly all'));
   fireEvent.change(slider, { target: { value: '72' } });
   expect(screen.getByText(/in 8 of 10 likely outcomes/)).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Make $72 my budget' }));

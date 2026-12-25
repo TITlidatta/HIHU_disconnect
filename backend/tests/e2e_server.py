@@ -56,7 +56,9 @@ def answer(messages: list, model: str) -> object:
         ]
     if last.type == "human" and "delete the first task" in text.lower():
         return [("search_tasks", {})]
-    if last.type == "tool" and (found := re.search(r"\bid=(\S+)", text)) and len(messages) < 6:
+    asked = str(next((m.content for m in reversed(messages) if m.type == "human"), ""))
+    tried = any(c["name"] == "delete_task" for m in messages for c in getattr(m, "tool_calls", []))
+    if last.type == "tool" and "delete" in asked and not tried and (found := re.search(r"\bid=(\S+)", text)):
         return [("delete_task", {"task_id": found[1].strip(",;)")})]
     if last.type == "tool":
         return "I added the task." if "added" in text.lower() or "created" in text.lower() else "Finished."
