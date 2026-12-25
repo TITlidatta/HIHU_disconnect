@@ -1,0 +1,111 @@
+.col {
+  @include stack;
+  min-width: 0;
+}
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(290px, 1fr);
+  gap: 16px;
+  align-items: start;
+  @include narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.timeline {
+  @include stack(0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  > li + li::before {
+    content: '';
+    display: block;
+    width: 2px;
+    height: 14px;
+    margin-left: 26px;
+    background: var(--border-strong);
+  }
+}
+.layer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+}
+.step {
+  @include row(10px);
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  > span:nth-of-type(1) {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  small {
+    display: block;
+    color: var(--text-2);
+  }
+  &[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px var(--focus);
+  }
+  &[data-status='done'] {
+    border-color: var(--ok-text);
+  }
+  &[data-status='failed'] {
+    border-color: var(--bad-text);
+  }
+  &[data-status='paused'] {
+    border-color: var(--warn-text);
+  }
+}
+.note {
+  margin: 10px 0 0;
+  @include text(12.5px, 19px);
+  color: var(--text-2);
+}
+.label {
+  @include label;
+}
+.error {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--bad-bg);
+  color: var(--bad-text);
+  overflow-wrap: anywhere;
+}
+.input {
+  max-height: 180px;
+  margin: 0;
+  padding: 10px 14px;
+  overflow: auto;
+  border-radius: 10px;
+  background: var(--bg-sunken);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  @include mono;
+}
+.result {
+  max-height: 320px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.form {
+  @include stack(14px);
+}
+.totals {
+  @include row(32px);
+  flex-wrap: wrap;
+  > :last-child {
+    margin-left: auto;
+  }
+  small {
+    display: block;
+    color: var(--text-2);
+  }
+}
