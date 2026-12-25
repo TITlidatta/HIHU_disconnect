@@ -108,6 +108,14 @@ async def perform(
             )  # fmt: skip
             on_card({**base, "status": "waiting", "text": "Waiting for your answer", "approval": asked})
             answer = await approvals.wait(asked)
+            if answer == "would":
+                approvals.plan(who, tool.name, args.model_dump(), title, tool.icon, "You chose a dry run")
+                return end(
+                    "would",
+                    "Would do",
+                    "Dry run only",
+                    f"The user chose a dry run. Nothing was changed. It would do this: {title}.",
+                )
             if answer != "approved":
                 late = answer == "expired"
                 note = "You did not answer in time, so it was not done" if late else "You said no"

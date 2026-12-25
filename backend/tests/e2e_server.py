@@ -43,7 +43,7 @@ def main() -> None:
 def answer(messages: list, model: str) -> object:
     """Adds a task when asked to, and otherwise writes a few sentences."""
     last = messages[-1]
-    if messages[0].content.startswith("You answer questions from the user's own documents"):
+    if str(messages[0].content).startswith("You answer questions from the user's own documents"):
         return from_documents(last.content)
     if (form := by_task(str(messages[0].content))) is not None:
         return form
@@ -52,8 +52,12 @@ def answer(messages: list, model: str) -> object:
         return [
             ("create_task", {"title": "Check the rollback plan", "due": "tomorrow 5pm", "project": "Alpha"})
         ]
+    if last.type == "human" and "delete the first task" in text.lower():
+        return [("search_tasks", {})]
+    if last.type == "tool" and (found := re.search(r"\bid=(\S+)", text)) and len(messages) < 6:
+        return [("delete_task", {"task_id": found[1].strip(",;)")})]
     if last.type == "tool":
-        return "I added the task."
+        return "I added the task." if "added" in text.lower() or "created" in text.lower() else "Finished."
     return "Three things changed in the **Alpha** plan this week:\n\n- The cutover window moved.\n- Rollback now reopens writes after the smoke tests.\n- Rohan owns the dashboard switch."
 
 

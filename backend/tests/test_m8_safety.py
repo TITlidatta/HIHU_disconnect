@@ -31,11 +31,14 @@ def open_tasks(api: TestClient) -> int:
     return api.get("/api/tasks").json()["counts"]["open"]
 
 
-def answer_next(api: TestClient, approve: bool) -> dict[str, Any]:
+def answer_next(api: TestClient, approve: bool, dry: bool = False) -> dict[str, Any]:
     for _ in range(100):
         if waiting := api.get("/api/approvals").json()["waiting"]:
             assert (
-                api.post(f"/api/approvals/{waiting[0]['id']}", json={"approve": approve}).status_code == 200
+                api.post(
+                    f"/api/approvals/{waiting[0]['id']}", json={"approve": approve, "dry": dry}
+                ).status_code
+                == 200
             )
             return waiting[0]
         time.sleep(0.03)
@@ -60,6 +63,16 @@ def test_delete_waits_for_a_yes(api: TestClient, model: Script, approve: bool) -
         "Approved by you" if approve else "Denied by you"
     )
     assert api.post(f"/api/approvals/{asked['id']}", json={"approve": True}).status_code == 409
+
+
+def test_request_can_become_a_dry_run(api: TestClient, model: Script) -> None:
+    before = open_tasks(api)
+    model.steps = [[("delete_task", {"task_id": task(api)})], "Ok."]
+    reply = ask(api, "Delete it")
+    answer_next(api, False, dry=True)
+    [card] = events(api, reply["id"])[-1]["message"]["cards"]
+    assert card["status"] == "would" and open_tasks(api) == before + 1
+    assert [p["title"] for p in api.get("/api/approvals").json()["planned"]] == ["Delete task “Call dentist”"]
 
 
 def test_no_answer_is_a_no(api: TestClient, model: Script) -> None:

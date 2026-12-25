@@ -65,7 +65,7 @@ def create(
 
 
 async def wait(approval_id: str) -> str:
-    """approved, denied or expired. Being cancelled takes the request back."""
+    """approved, denied, would (keep it as a dry run) or expired. Being cancelled takes the request back."""
     event = waiting[approval_id]
     try:
         while (row := load(approval_id))["status"] == "waiting":
@@ -120,6 +120,7 @@ def public(r: db.Row) -> dict[str, Any]:
 
 class Answer(BaseModel):
     approve: bool
+    dry: bool = False  # not now, but keep it on the dry-run list
 
 
 @router.get("/approvals")
@@ -140,7 +141,7 @@ def answer(approval_id: str, data: Answer) -> dict[str, Any]:
     if (
         r["status"] != "waiting"
         or approval_id not in waiting
-        or not _close(approval_id, "approved" if data.approve else "denied")
+        or not _close(approval_id, "approved" if data.approve else "would" if data.dry else "denied")
     ):
         text = (
             "This request has expired. That counts as a no."
