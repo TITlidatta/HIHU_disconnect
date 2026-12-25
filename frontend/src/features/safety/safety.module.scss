@@ -1,0 +1,232 @@
+.col {
+  @include stack;
+  min-width: 0;
+}
+.even {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  @include tiny {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.withPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 16px;
+  align-items: start;
+  @include narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.muted {
+  color: var(--text-2);
+  @include text(12.5px, 19px);
+}
+.actions {
+  @include row(8px);
+  flex-wrap: wrap;
+}
+.push {
+  margin-right: auto;
+}
+.lines {
+  margin: 0;
+  max-height: 40vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 14px;
+    & + div {
+      border-top: 1px solid var(--border);
+    }
+  }
+  dt {
+    @include row(10px);
+    flex: none;
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+    color: var(--text-2);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+.why {
+  @include stack(4px);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-sunken);
+  @include text(13px, 20px);
+}
+.path {
+  @include mono;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.form {
+  @include stack(14px);
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.line {
+  @include row(10px);
+  justify-content: space-between;
+  small {
+    color: var(--text-3);
+  }
+}
+.mono {
+  @include mono;
+}
+.test {
+  @include stack(10px);
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  legend {
+    float: left;
+    padding: 0;
+    font-weight: 600;
+  }
+}
+.foot {
+  @include row(8px);
+  justify-content: flex-end;
+  > :first-child:not(:nth-last-child(2)) {
+    margin-right: auto;
+  }
+}
+.pick {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.off {
+  opacity: 0.72;
+}
+.facts {
+  @include row(36px);
+  flex-wrap: wrap;
+  margin: 0;
+  dt {
+    color: var(--text-2);
+    @include text(12.5px, 18px);
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+.filters {
+  @include row(10px);
+  flex-wrap: wrap;
+  > :first-child {
+    flex: 1 1 200px;
+    max-width: 420px;
+  }
+}
+.log {
+  min-width: 860px;
+}
+.logHead,
+.entry {
+  display: grid;
+  grid-template-columns: 124px 160px minmax(0, 1fr) 150px 110px 36px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+}
+.logHead {
+  height: 36px;
+  background: var(--bg-sunken);
+  @include label;
+}
+.entry {
+  border-top: 1px solid var(--border);
+  > * {
+    min-width: 0;
+    @include ellipsis;
+  }
+  a {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+  }
+}
+.what {
+  strong,
+  small {
+    display: block;
+    @include ellipsis;
+  }
+  strong {
+    @include text(13.5px, 20px, 600);
+  }
+  small {
+    @include text(12px, 17px);
+    color: var(--text-3);
+  }
+}
+.left {
+  @include stack(8px);
+  & + & {
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+}
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  > div {
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  h3 {
+    margin: 0 0 6px;
+    @include label;
+  }
+  p {
+    margin: 0 0 8px;
+    max-height: 200px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    @include text(13px, 20px);
+  }
+}
+.sides > .saw {
+  background: var(--primary-soft);
+}
+.person {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+.danger {
+  color: var(--bad-text);
+}
+.dangerCard {
+  border-color: var(--bad-dot);
+}
