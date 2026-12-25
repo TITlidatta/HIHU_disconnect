@@ -1,0 +1,50 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.6fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 16px;
+  @include tiny {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.col {
+  @include stack;
+  min-width: 0;
+}
+.path {
+  @include mono;
+  overflow-wrap: anywhere;
+}
+.open {
+  @include row(10px);
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-weight: 600;
+  cursor: pointer;
+}
+.crumbs {
+  @include row(6px);
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  > :last-child {
+    margin-left: auto;
+  }
+}
+.go {
+  @include row(8px);
+  align-items: flex-end;
+  > :first-child {
+    flex: 1;
+  }
+}
+.note {
+  margin-top: 12px;
+  @include text(12.5px, 18px);
+  color: var(--text-2);
+}
+.form {
+  @include stack(14px);
+}

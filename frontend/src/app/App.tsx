@@ -11,6 +11,8 @@ const Chat = lazy(() => import('@/features/chat/Chat'));
 const Tasks = lazy(() => import('@/features/tasks/Tasks'));
 const Notes = lazy(() => import('@/features/notes/Notes'));
 const NoteHistory = lazy(() => import('@/features/notes/NoteHistory'));
+const Calendar = lazy(() => import('@/features/calendar/Calendar'));
+const Files = lazy(() => import('@/features/files/Files'));
 
 function Crashed() {
   return (
@@ -41,6 +43,8 @@ export const routes: RouteObject[] = [
       { path: 'tasks/:id?', element: <Tasks /> },
       { path: 'notes/:id?', element: <Notes /> },
       { path: 'notes/:id/history', element: <NoteHistory /> },
+      { path: 'calendar/:view?', element: <Calendar /> },
+      { path: 'files', element: <Files /> },
       { path: 'settings', element: <Settings /> },
       { path: '*', element: <NotFound /> },
     ],

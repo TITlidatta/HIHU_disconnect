@@ -12,6 +12,8 @@ export const navGroups: NavItem[][] = [
   [
     { to: '/tasks', label: 'Tasks', icon: 'list-checks' },
     { to: '/notes', label: 'Notes', icon: 'sticky-note' },
+    { to: '/calendar', label: 'Calendar', icon: 'calendar' },
+    { to: '/files', label: 'Files', icon: 'folder-open' },
   ],
   [{ to: '/settings', label: 'Settings', icon: 'settings' }],
 ];

@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { asProblem } from '@/api/http';
 import { timeOf, toInstant, toLocal, whenWords, zoneName } from '@/lib/datetime';
 import { useZone } from '@/lib/hooks';
-import type { MergedLine } from '@/lib/merge';
+import { mergeFields } from '@/lib/merge';
 import { useAppSelector, useToast } from '@/store';
 import { ConflictDialog } from '@/ui/ConflictDialog';
 import { useLayer } from '@/ui/Dialog';
@@ -38,23 +38,8 @@ const labels: Record<keyof TaskFields, string> = {
 };
 const keys = Object.keys(labels) as (keyof TaskFields)[];
 
-/** Field by field: my change wins where only I changed it, theirs where only they did. */
-export function combineTasks(base: TaskFields, mine: TaskFields, theirs: TaskFields) {
-  const merged = { ...theirs };
-  const from = {} as Record<keyof TaskFields, MergedLine['from']>;
-  let checks = 0;
-  for (const k of keys) {
-    const [b, m, t] = [base[k], mine[k], theirs[k]];
-    if (m === t) from[k] = 'both';
-    else if (m === b) from[k] = 'theirs';
-    else {
-      from[k] = t === b ? 'mine' : 'check';
-      if (from[k] === 'check') checks++;
-      Object.assign(merged, { [k]: m });
-    }
-  }
-  return { merged, from, checks };
-}
+export const combineTasks = (base: TaskFields, mine: TaskFields, theirs: TaskFields) =>
+  mergeFields(base, mine, theirs, keys);
 
 export function TaskPanel({
   task,
