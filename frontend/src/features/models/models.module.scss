@@ -1,0 +1,21 @@
+.col {
+  @include stack;
+}
+.mono {
+  @include mono;
+}
+.checks {
+  @include stack(6px);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-sunken);
+  ul {
+    @include stack(4px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    @include row(8px);
+  }
+}

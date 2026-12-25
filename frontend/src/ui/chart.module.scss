@@ -1,0 +1,100 @@
+.figure {
+  @include stack(10px);
+  figcaption {
+    @include row(10px);
+    justify-content: space-between;
+    > strong {
+      @include text(14.5px, 22px, 700);
+    }
+  }
+}
+.plot {
+  position: relative;
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+  text {
+    font-size: 11px;
+    fill: var(--text-2);
+  }
+}
+.grid {
+  stroke: var(--border);
+}
+.line {
+  fill: none;
+  stroke: var(--chart-1);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.band {
+  fill: var(--chart-1);
+  opacity: 0.16;
+}
+.dot {
+  fill: var(--chart-1);
+  stroke: var(--bg-surface);
+  stroke-width: 2;
+}
+.cross {
+  stroke: var(--text-3);
+}
+.tip {
+  position: absolute;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  box-shadow: var(--level-2);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(12px, -110%);
+  @include text(12px, 17px);
+  &[data-side='left'] {
+    transform: translate(calc(-100% - 12px), -110%);
+  }
+}
+.table {
+  max-height: 240px;
+  overflow: auto;
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    &:last-child {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+.bars {
+  width: 100%;
+  border-collapse: collapse;
+  @include text(12.5px, 18px);
+  th {
+    width: 1%;
+    padding: 5px 12px 5px 0;
+    text-align: left;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  td:last-child {
+    width: 1%;
+    padding-left: 10px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  div {
+    height: 12px;
+    border-radius: 0 4px 4px 0;
+    background: var(--chart-1);
+  }
+}

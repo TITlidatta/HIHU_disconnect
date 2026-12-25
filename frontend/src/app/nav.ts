@@ -16,7 +16,11 @@ export const navGroups: NavItem[][] = [
     { to: '/files', label: 'Files', icon: 'folder-open' },
   ],
   [{ to: '/jobs', label: 'Jobs', icon: 'timer', badge: 'active_jobs' }],
-  [{ to: '/settings', label: 'Settings', icon: 'settings' }],
+  [
+    { to: '/usage', label: 'Usage & cost', icon: 'coins' },
+    { to: '/models', label: 'Models', icon: 'cpu' },
+    { to: '/settings', label: 'Settings', icon: 'settings' },
+  ],
 ];
 export const allNav = () => navGroups.flat();
 export const current = (path: string) =>
