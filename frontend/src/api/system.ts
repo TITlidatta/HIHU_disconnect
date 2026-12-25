@@ -13,6 +13,7 @@ export type Status = {
   active_jobs: number;
   pending_approvals: number;
   cost_today_nano: number;
+  unseen: number;
   notices: { id: string; tone: 'ok' | 'info' | 'warn' | 'bad'; text: string; link: string }[];
 };
 export type Setting = {
