@@ -16,9 +16,12 @@ import { SkeletonRows } from '@/ui/states';
 import { Banner, bannersFor, type BannerItem } from './Banner';
 import { current, navGroups } from './nav';
 import s from './shell.module.scss';
+import { listen } from './shortcuts';
 import { Notifier } from './Notifier';
 import { Toasts } from './Toasts';
 
+const Palette = lazy(() => import('./Palette'));
+const Shortcuts = lazy(() => import('./Palette').then((m) => ({ default: m.Shortcuts })));
 const ApprovalPopup = lazy(() => import('@/features/safety/ApprovalDialog'));
 
 /** Polls often while work is running or the link is down, calmly otherwise. */
@@ -102,6 +105,16 @@ export function Shell() {
   const status = useStatus();
   const main = useRef<HTMLElement>(null);
   const [dryRun] = useDryRunMutation();
+  const [over, setOver] = useState<'palette' | 'help' | null>(null);
+  useEffect(
+    () =>
+      listen({
+        palette: () => setOver('palette'),
+        help: () => setOver('help'),
+        go: (to) => void navigate(to),
+      }),
+    [navigate],
+  );
   const title = current(pathname)?.label ?? 'Lumi';
 
   // The new page title is announced, and keyboard focus starts at the content.
@@ -197,7 +210,13 @@ export function Shell() {
       </nav>
       <header className={s.top}>
         <strong>{title}</strong>
-        <button type="button" className={s.search} aria-label="Ask or search" data-search>
+        <button
+          type="button"
+          className={s.search}
+          aria-label="Ask or search"
+          aria-keyshortcuts="Control+K"
+          onClick={() => setOver('palette')}
+        >
           <Icon name="search" size={15} />
           <span>Ask or search</span>
           <Kbd>Ctrl K</Kbd>
@@ -217,6 +236,15 @@ export function Shell() {
       </main>
       <Toasts />
       <Notifier />
+      {over && (
+        <Suspense>
+          {over === 'palette' ? (
+            <Palette onClose={() => setOver(null)} onHelp={() => setOver('help')} />
+          ) : (
+            <Shortcuts onClose={() => setOver(null)} />
+          )}
+        </Suspense>
+      )}
       {Boolean(data?.pending_approvals) && (
         <Suspense>
           <ApprovalPopup />
