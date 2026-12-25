@@ -28,10 +28,10 @@ BUILTIN = [
       "delete_event", "list_files", "read_file", "write_file", "remember", "draft_email", "send_email"]),
     ("calendar", "Calendar assistant", "calendar", "Finds time, moves meetings and spots clashes.",
      "Look after the calendar. Always check for clashes before you create or move an event, and mention them.",
-     ["list_events", "create_event", "move_event", "delete_event", "search_tasks", "search_memory"]),
+     ["list_events", "create_event", "move_event", "delete_event", "search_tasks", "search_memory", "remember"]),
     ("tasks", "Task assistant", "list-checks", "Turns plans into tasks and keeps the list tidy.",
      "Look after the task list. Write short titles that start with a verb. Search first, so the same task is not added twice.",
-     ["search_tasks", "create_task", "change_task", "delete_task", "search_notes", "read_note", "list_events"]),
+     ["search_tasks", "create_task", "change_task", "delete_task", "search_notes", "read_note", "list_events", "search_memory", "remember"]),
 ]  # fmt: skip
 
 

@@ -47,5 +47,6 @@ def no_real_model(monkeypatch: pytest.MonkeyPatch) -> None:
         raise AssertionError("A test tried to reach a real model")
 
     monkeypatch.setattr(embed, "vectors", fake_vectors)
+    monkeypatch.setattr(embed, "loaded", lambda: True)
     monkeypatch.setattr(gateway, "real_model", never)
     monkeypatch.setattr(gateway, "factory", never)

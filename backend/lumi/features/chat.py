@@ -165,7 +165,7 @@ async def history(chat_id: str, until: str) -> list[BaseMessage]:
     return out
 
 
-# Features add text to the system prompt here (what Lumi remembers about the user).
+# Features add text to the system prompt here (what Lumi remembers): (question, assistant) -> text.
 context: list[Any] = []
 
 
@@ -186,7 +186,7 @@ async def _write(m: db.Row, going_on: bool) -> None:
             ),
             "",
         )
-        more = [t for add in context if (t := add(question))]
+        more = [t for add in context if (t := await asyncio.to_thread(add, question, who["name"]))]
         ctx = gateway.Ctx("chat", who["name"], m["chat_id"], message_id=m["id"], model=who["model"])
         await agent.run(
             [agent.system(who["name"], who["instructions"], more), *messages],

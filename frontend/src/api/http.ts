@@ -41,7 +41,7 @@ const kindOf = (status: number): Problem['kind'] =>
       ? 'conflict'
       : status === 422
         ? 'invalid'
-        : status >= 500
+        : status >= 500 && status !== 502 // 502: a model provider failed, the backend already tried them all
           ? 'server'
           : 'other';
 

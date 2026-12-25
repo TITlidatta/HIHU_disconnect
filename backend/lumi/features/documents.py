@@ -342,9 +342,9 @@ def search(query: str, limit: int = 6) -> list[dict[str, Any]]:
     lambda a: f"Search documents for “{a.query}”",
     outside=True,
 )
-def search_documents(a: tools.Find, ctx: gateway.Ctx) -> tools.Result:
+async def search_documents(a: tools.Find, ctx: gateway.Ctx) -> tools.Result:
     """Search the user's indexed documents by words and meaning. Name the file when you use something from it."""
-    found = search(a.query, 6)
+    found = await asyncio.to_thread(search, a.query, 6)
     return tools.Result(
         "\n\n".join(
             f"[{r['name']}{', ' + r['place'] if r['place'] else ''}, changed {r['modified'][:10]}]\n{r['text']}"
@@ -352,6 +352,12 @@ def search_documents(a: tools.Find, ctx: gateway.Ctx) -> tools.Result:
         )
         or "Nothing found in the documents."
     )
+
+
+async def background() -> None:
+    """Loads the embedding model early, so the first question does not wait for it."""
+    if db.one("SELECT 1 FROM chunks UNION ALL SELECT 1 FROM memories LIMIT 1"):
+        await asyncio.to_thread(embed.vectors, ["warm up"])
 
 
 # ---- answers ----

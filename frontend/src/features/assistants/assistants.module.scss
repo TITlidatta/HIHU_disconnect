@@ -1,0 +1,124 @@
+.col {
+  @include stack;
+  min-width: 0;
+}
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  gap: 16px;
+  align-items: start;
+  @include narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  &[data-even='true'] {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    @include narrow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+.pick {
+  @include stack(2px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  a,
+  button {
+    @include row(10px);
+    width: 100%;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    > span:first-child {
+      flex: 1;
+      min-width: 0;
+    }
+    &:hover {
+      background: var(--bg-sunken);
+    }
+    &[aria-current] {
+      background: var(--primary-soft);
+    }
+  }
+  small {
+    display: block;
+    color: var(--text-2);
+  }
+}
+.quote {
+  @include row(12px);
+  align-items: flex-start;
+  small {
+    color: var(--text-2);
+  }
+}
+.muted {
+  color: var(--text-2);
+  @include text(12.5px, 19px);
+}
+.go {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  @include tiny {
+    grid-template-columns: 1fr;
+  }
+}
+.frame {
+  overflow: hidden;
+  border: 2px solid var(--primary);
+  border-radius: 14px;
+  background: var(--bg-sunken);
+  > p {
+    @include row(8px);
+    margin: 0;
+    padding: 8px 14px;
+    @include text(12.5px, 18px);
+    color: var(--text-2);
+  }
+  iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    background: #fff;
+  }
+}
+.pager {
+  @include row(8px);
+  justify-content: center;
+}
+.draft {
+  @include stack(10px);
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  > div {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+.mail {
+  max-height: 180px;
+  margin: 0;
+  padding: 10px 14px;
+  overflow: auto;
+  border-radius: 10px;
+  background: var(--bg-sunken);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.form {
+  @include stack(14px);
+}

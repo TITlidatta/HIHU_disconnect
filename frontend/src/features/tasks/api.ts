@@ -72,6 +72,7 @@ export const tasksApi = api.injectEndpoints({
 export const {
   useTasksQuery,
   useTaskQuery,
+  useLazyTaskQuery,
   useAddTaskMutation,
   useSaveTaskMutation,
   useDeleteTaskMutation,
