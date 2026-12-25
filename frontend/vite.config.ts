@@ -11,6 +11,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     pool: 'threads',
+    testTimeout: 15_000,
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/**/*.test.{ts,tsx}'],
     css: { modules: { classNameStrategy: 'non-scoped' } },

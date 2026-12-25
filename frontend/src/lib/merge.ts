@@ -78,3 +78,21 @@ export function merge3(baseText: string, mineText: string, theirsText: string) {
   push(base.slice(at), 'both');
   return { lines, checks, text: lines.map((l) => l.text).join('\n') };
 }
+
+/** Field by field: my change wins where only I changed it, theirs where only they did. */
+export function mergeFields<T extends object>(base: T, mine: T, theirs: T, keys: readonly (keyof T)[]) {
+  const merged = { ...theirs };
+  const from = {} as Record<keyof T, MergedLine['from']>;
+  let checks = 0;
+  for (const k of keys) {
+    const [b, m, t] = [base[k], mine[k], theirs[k]].map((v) => JSON.stringify(v));
+    if (m === t) from[k] = 'both';
+    else if (m === b) from[k] = 'theirs';
+    else {
+      from[k] = t === b ? 'mine' : 'check';
+      if (from[k] === 'check') checks++;
+      merged[k] = mine[k];
+    }
+  }
+  return { merged, from, checks };
+}
