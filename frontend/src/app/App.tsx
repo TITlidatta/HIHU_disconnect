@@ -12,6 +12,8 @@ const Tasks = lazy(() => import('@/features/tasks/Tasks'));
 const Notes = lazy(() => import('@/features/notes/Notes'));
 const NoteHistory = lazy(() => import('@/features/notes/NoteHistory'));
 const Calendar = lazy(() => import('@/features/calendar/Calendar'));
+const Jobs = lazy(() => import('@/features/jobs/Jobs'));
+const Schedule = lazy(() => import('@/features/jobs/Schedule'));
 const Files = lazy(() => import('@/features/files/Files'));
 
 function Crashed() {
@@ -39,11 +41,13 @@ export const routes: RouteObject[] = [
     errorElement: <Crashed />,
     children: [
       { index: true, element: <Navigate to="/chat" replace /> },
-      { path: 'chat', element: <Chat /> },
+      { path: 'chat/:id?', element: <Chat /> },
       { path: 'tasks/:id?', element: <Tasks /> },
       { path: 'notes/:id?', element: <Notes /> },
       { path: 'notes/:id/history', element: <NoteHistory /> },
       { path: 'calendar/:view?', element: <Calendar /> },
+      { path: 'jobs', element: <Jobs /> },
+      { path: 'jobs/schedule', element: <Schedule /> },
       { path: 'files', element: <Files /> },
       { path: 'settings', element: <Settings /> },
       { path: '*', element: <NotFound /> },

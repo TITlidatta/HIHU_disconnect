@@ -15,6 +15,7 @@ import { SkeletonRows } from '@/ui/states';
 import { Banner, bannersFor, type BannerItem } from './Banner';
 import { current, navGroups } from './nav';
 import s from './shell.module.scss';
+import { Notifier } from './Notifier';
 import { Toasts } from './Toasts';
 
 /** Polls often while work is running or the link is down, calmly otherwise. */
@@ -116,7 +117,22 @@ export function Shell() {
     else if (link === 'connected' && wasDown.current) {
       wasDown.current = false;
       dispatch(
-        api.util.invalidateTags(['Tasks', 'Notes', 'Events', 'Files', 'Jobs', 'Chats', 'Runs', 'Settings']),
+        api.util.invalidateTags([
+          'Tasks',
+          'Notes',
+          'Events',
+          'Files',
+          'Folders',
+          'Jobs',
+          'Reminders',
+          'Uploads',
+          'Chats',
+          'Runs',
+          'Settings',
+          'Documents',
+          'Approvals',
+          'Workflows',
+        ]),
       );
     }
   }, [link, dispatch]);
@@ -193,6 +209,7 @@ export function Shell() {
         </Suspense>
       </main>
       <Toasts />
+      <Notifier />
     </div>
   );
 }

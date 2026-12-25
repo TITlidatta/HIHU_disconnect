@@ -1,0 +1,88 @@
+.col {
+  @include stack;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+}
+.stat {
+  @include card;
+  padding: 14px 18px;
+  small {
+    display: block;
+    @include text(12.5px, 18px);
+    color: var(--text-2);
+  }
+  strong {
+    @include text(21px, 30px, 700);
+  }
+}
+.id {
+  @include mono;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+.what {
+  strong,
+  small {
+    display: block;
+  }
+  small {
+    @include text(12px, 17px);
+    color: var(--text-2);
+  }
+  em {
+    font-style: normal;
+    color: var(--bad-text);
+  }
+}
+.bar {
+  width: 120px;
+  small {
+    @include text(11.5px, 16px);
+    color: var(--text-2);
+  }
+}
+.schedule {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+  gap: 16px;
+  align-items: start;
+  @include narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.drop {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  margin-bottom: 6px;
+  border: 2px dashed var(--border-strong);
+  border-radius: 12px;
+  @include text(13px, 19px);
+  color: var(--text-2);
+  &[data-over='true'] {
+    border-color: var(--focus);
+    background: var(--primary-soft);
+  }
+}
+.upload {
+  flex-wrap: wrap;
+  > :last-child:not(button) {
+    flex-basis: 100%;
+  }
+}
+.form {
+  @include stack(14px);
+}
+.brief {
+  @include stack(8px);
+  h3 {
+    @include label;
+  }
+  ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+}
