@@ -59,7 +59,7 @@ export const chatApi = api.injectEndpoints({
     }),
     chats: b.query<{ items: ChatInfo[] }, void>({
       query: () => `/chats${qs({ size: 100 })}`,
-      providesTags: ['Chats'],
+      providesTags: [{ type: 'Chats', id: 'list' }],
     }),
     chat: b.query<ChatDetail, string>({
       query: (id) => `/chats/${id}`,

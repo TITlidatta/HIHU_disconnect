@@ -58,9 +58,11 @@ export function EventBlock({
       }}
       onKeyDown={(e) => e.key === 'Enter' && e.stopPropagation()}
     >
-      <strong>{o.title}</strong> {o.repeats && <Icon name="repeat" size={11} />}{' '}
-      {clash && <Icon name="triangle-alert" size={12} />}
-      {short ? null : <small>{time}</small>}
+      <span>
+        <strong>{o.title}</strong> {o.repeats && <Icon name="repeat" size={11} />}{' '}
+        {clash && <Icon name="triangle-alert" size={12} />}
+        {short ? null : <small>{time}</small>}
+      </span>
     </button>
   );
 }

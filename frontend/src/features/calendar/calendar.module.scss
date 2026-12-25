@@ -24,7 +24,14 @@
 }
 /* ---- event block ---- */
 .event {
-  display: block;
+  // A button centres its content; an event starts at the top.
+  display: flex;
+  align-items: flex-start;
+  > span {
+    min-width: 0;
+    @include ellipsis;
+    white-space: inherit;
+  }
   overflow: hidden;
   padding: 3px 7px;
   border: 0;
@@ -147,7 +154,7 @@
   inset: 0 0 auto 58px;
   height: 1056px;
   pointer-events: none;
-  > .event {
+  .event {
     position: absolute;
     pointer-events: auto;
     box-shadow: 0 0 0 1px var(--bg-surface);

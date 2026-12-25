@@ -5,6 +5,7 @@ import { memo, useMemo, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import { Link } from 'react-router';
 import remarkGfm from 'remark-gfm';
+import { cx } from '@/lib/cx';
 import { Icon } from './Icon';
 import s from './markdown.module.scss';
 
@@ -45,14 +46,13 @@ export function cleanMarkdown(text: string) {
     .join('');
 }
 
-export const Markdown = memo(function Markdown({ text, children }: { text: string; children?: ReactNode }) {
+export const Markdown = memo(function Markdown({ text, writing }: { text: string; writing?: boolean }) {
   const clean = useMemo(() => cleanMarkdown(text), [text]);
   return (
-    <div className={s.md}>
+    <div className={cx(s.md, writing && s.writing)}>
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} skipHtml urlTransform={(u) => u}>
         {clean}
       </ReactMarkdown>
-      {children}
     </div>
   );
 });
