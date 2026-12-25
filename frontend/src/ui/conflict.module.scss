@@ -1,0 +1,48 @@
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  > section {
+    padding: 12px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    min-width: 0;
+  }
+}
+.sides,
+.combined {
+  h3 {
+    @include row(8px);
+    margin-bottom: 6px;
+    @include text(12.5px, 19px, 700);
+  }
+}
+.text {
+  max-height: 190px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  @include text(13px, 20px);
+  small {
+    color: var(--text-2);
+    font-style: italic;
+  }
+}
+.differs {
+  background: var(--warn-bg);
+}
+.combined {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-sunken);
+}
+.mine {
+  background: var(--primary-soft);
+}
+.theirs {
+  background: var(--ai-bg);
+}
+.check {
+  background: var(--warn-bg);
+}

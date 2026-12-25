@@ -1,0 +1,67 @@
+.md {
+  overflow-wrap: anywhere;
+  > * + * {
+    margin-top: 8px;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-size: 1.05em;
+    line-height: 1.5;
+    font-weight: 700;
+    margin-bottom: 0;
+  }
+  ul,
+  ol {
+    padding-left: 22px;
+  }
+  pre {
+    margin-bottom: 0;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--bg-sunken);
+    white-space: pre-wrap;
+  }
+  code {
+    @include mono;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--bg-sunken);
+  }
+  pre code {
+    padding: 0;
+  }
+  blockquote {
+    margin: 8px 0 0;
+    padding-left: 12px;
+    border-left: 3px solid var(--border-strong);
+    color: var(--text-2);
+  }
+}
+.table {
+  overflow-x: auto;
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  th {
+    background: var(--bg-sunken);
+  }
+}
+.blocked {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--idle-bg);
+  color: var(--idle-text);
+  @include text(11.5px, 19px);
+}
