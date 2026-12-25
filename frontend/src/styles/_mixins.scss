@@ -1,0 +1,46 @@
+@mixin text($size, $line, $weight: 400) {
+  font-size: $size;
+  line-height: $line;
+  font-weight: $weight;
+}
+@mixin label {
+  @include text(11.5px, 16px, 700);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+@mixin card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--level-1);
+}
+@mixin row($gap: 8px) {
+  display: flex;
+  align-items: center;
+  gap: $gap;
+}
+@mixin stack($gap: 16px) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+}
+@mixin ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@mixin mono {
+  font-family: var(--mono);
+  @include text(12px, 20px);
+}
+@mixin narrow {
+  @media (max-width: 1279px) {
+    @content;
+  }
+}
+@mixin tiny {
+  @media (max-width: 1023px) {
+    @content;
+  }
+}

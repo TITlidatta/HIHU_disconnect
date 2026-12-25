@@ -1,0 +1,21 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 16px;
+  align-items: start;
+  @include narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.col {
+  @include stack;
+  min-width: 0;
+}
+.value {
+  min-width: 220px;
+}
+.list {
+  padding-left: 18px;
+  @include text(13px, 22px);
+  color: var(--text-2);
+}

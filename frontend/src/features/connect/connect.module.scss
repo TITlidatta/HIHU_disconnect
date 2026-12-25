@@ -1,0 +1,27 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 24px;
+}
+.box {
+  @include card;
+  @include stack(16px);
+  width: min(100%, 420px);
+  padding: 26px;
+  box-shadow: var(--level-3);
+  header {
+    @include row(12px);
+    img {
+      width: 38px;
+    }
+    h1 {
+      @include text(19px, 26px, 700);
+    }
+  }
+  ol {
+    padding-left: 18px;
+    @include text(13px, 22px);
+    color: var(--text-2);
+  }
+}

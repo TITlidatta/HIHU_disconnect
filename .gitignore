@@ -1,0 +1,21 @@
+# secrets: the one and only env file never enters git
+.env
+.env.*
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# node
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# local user data
+/data/
+.vscode/
