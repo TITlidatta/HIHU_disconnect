@@ -11,12 +11,16 @@ export const test = base.extend<{ theme: string; signedIn: void }>({
     async ({ page, theme, baseURL }, use) => {
       const problems: string[] = [];
       page.on('pageerror', (e) => problems.push(e.message));
+      page.on('console', (m) => m.text().startsWith('Policy:') && problems.push(m.text()));
       page.on('request', (r) => {
         if (!r.url().startsWith(baseURL!) && !/^(data|blob):/.test(r.url()))
           problems.push(`Request to ${r.url()}`);
       });
       await page.addInitScript(
         ([address, token, look]) => {
+          document.addEventListener('securitypolicyviolation', (e) =>
+            console.info(`Policy: ${e.violatedDirective} ${e.blockedURI}`),
+          );
           localStorage.setItem('lumi.address', address!);
           localStorage.setItem('lumi.theme', look!);
           sessionStorage.setItem('lumi.token', token!);

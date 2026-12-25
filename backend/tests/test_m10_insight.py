@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import time
 from datetime import date, timedelta
 
 import pytest
@@ -9,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from lumi import clock, config, db
 from lumi.app import create_app
-from lumi.features import health, jobs, quality, report
+from lumi.features import audit, health, jobs, quality, report
 
 from .conftest import TOKEN
 from .fakes import Script
@@ -215,3 +216,21 @@ def test_recovery_is_noted_only_after_a_crash(cfg: config.Config) -> None:
     with TestClient(create_app(cfg, background=False), headers=head) as c:
         assert c.get("/api/health").json()["last_recovery"]["ms"] >= 0
     db.close()
+
+
+def test_ten_thousand_audit_lines_and_runs_stay_quick(api: TestClient) -> None:
+    with db.tx():
+        for n in range(10_000):
+            audit.write("Calendar assistant", f"Step {n}", "allowed")
+            db.insert("runs", kind="chat", title=f"Run {n}", status="done", started_at=clock.iso(clock.now()))
+    first = db.scalar("SELECT MIN(id) FROM runs")
+    for path, last in (("/api/audit?size=100&page=100", "Step 0"), ("/api/runs?size=30&page=334", "Run 0")):
+        took = []
+        for _ in range(5):
+            started = time.perf_counter()
+            got = api.get(path).json()
+            took.append(time.perf_counter() - started)
+        assert got["total"] >= 10_000
+        assert last in json.dumps(got["items"])
+        assert min(took) < 0.2, f"{path} took {min(took):.2f} s"
+    assert api.get(f"/api/runs/{first}").status_code == 200
