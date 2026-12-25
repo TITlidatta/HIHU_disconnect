@@ -8,10 +8,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from lumi import clock, config, db
-from lumi.ai import gateway
+from lumi.ai import embed, gateway
 from lumi.app import create_app
 
-from .fakes import Script
+from .fakes import Script, fake_vectors
 
 TOKEN = "test-token"
 
@@ -46,5 +46,6 @@ def no_real_model(monkeypatch: pytest.MonkeyPatch) -> None:
     def never(model_id: str, max_tokens: int) -> None:
         raise AssertionError("A test tried to reach a real model")
 
+    monkeypatch.setattr(embed, "vectors", fake_vectors)
     monkeypatch.setattr(gateway, "real_model", never)
     monkeypatch.setattr(gateway, "factory", never)

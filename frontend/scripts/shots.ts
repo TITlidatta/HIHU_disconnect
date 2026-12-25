@@ -25,7 +25,13 @@ await page.addInitScript(
 );
 for (const path of paths) {
   await page.goto(`http://${address}${path}`);
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(700);
+  await page
+    .locator('[aria-label="Loading"]')
+    .first()
+    .waitFor({ state: 'detached', timeout: 10_000 })
+    .catch(() => problems.push(`${path} is still loading`));
+  await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/${path.replace(/[^a-z0-9]+/gi, '_') || 'home'}.png` });
 }
 process.stdout.write(problems.length ? problems.join('\n') : 'no console errors\n');

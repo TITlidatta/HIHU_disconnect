@@ -129,4 +129,3 @@ async def run(
     )
     last = next((m for m in reversed(final["messages"]) if isinstance(m, AIMessage)), None)
     return masker.unmask(gateway.text_of(last)) if last else ""
-

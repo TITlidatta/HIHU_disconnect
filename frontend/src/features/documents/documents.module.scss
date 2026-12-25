@@ -1,0 +1,118 @@
+.col {
+  @include stack;
+  min-width: 0;
+}
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+  @include narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.path {
+  @include mono;
+  overflow-wrap: anywhere;
+}
+.bar {
+  flex-basis: 100%;
+}
+.folder {
+  flex-wrap: wrap;
+}
+.muted {
+  color: var(--text-2);
+  @include text(12.5px, 19px);
+}
+.question {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+}
+.cite {
+  min-width: 24px;
+  height: 24px;
+  margin: 0 3px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--ai-bg);
+  color: var(--ai-text);
+  cursor: pointer;
+  @include text(12px, 24px, 700);
+}
+.claim {
+  p {
+    display: inline;
+  }
+  > div {
+    display: inline;
+  }
+}
+.unproven {
+  @include text(12px, 18px);
+  color: var(--warn-text);
+}
+.ask {
+  @include row(10px);
+  > :first-child {
+    flex: 1;
+  }
+}
+.source {
+  @include stack(4px);
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  &[data-on='true'] {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  > header {
+    @include row(8px);
+    flex-wrap: wrap;
+  }
+  p {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+.passage {
+  max-height: 55vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  span[data-near='true'] {
+    color: var(--text-2);
+  }
+}
+.sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+.side {
+  @include stack(6px);
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  &[data-newer='true'] {
+    border-color: var(--primary);
+  }
+  header {
+    @include row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+  @include tiny {
+    grid-template-columns: 1fr;
+  }
+}

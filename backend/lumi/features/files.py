@@ -21,6 +21,10 @@ CREATE TABLE IF NOT EXISTS folders(
 """
 
 
+# Features that keep something about a folder remove it here.
+on_forget: list[Any] = []
+
+
 class FolderIn(BaseModel):
     path: str
     mode: Literal["rw", "ro"] = "ro"
@@ -116,6 +120,8 @@ def forget_folder(folder_id: str) -> dict[str, bool]:
     if not f:
         raise not_found("folder")
     db.run("DELETE FROM folders WHERE id=?", folder_id)
+    for forget in on_forget:
+        forget(f["path"])
     db.bump("folders")
     audit.write("You", f"Stop using folder {f['path']}", "Allowed", "Folder rule")
     return {"ok": True}
