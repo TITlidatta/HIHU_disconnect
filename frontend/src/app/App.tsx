@@ -1,0 +1,52 @@
+import { lazy, useEffect } from 'react';
+import { createBrowserRouter, Navigate, RouterProvider, type RouteObject } from 'react-router';
+import { useAppSelector } from '@/store';
+import { Connect } from '@/features/connect/Connect';
+import { Button } from '@/ui/kit';
+import { StatePanel } from '@/ui/states';
+import { Shell } from './Shell';
+
+const Settings = lazy(() => import('@/features/settings/Settings'));
+const Chat = lazy(() => import('@/features/chat/Chat'));
+
+function Crashed() {
+  return (
+    <main role="alert">
+      <StatePanel
+        art="error"
+        title="This screen stopped working"
+        text="Your data is safe in the backend. Reload to carry on."
+      >
+        <Button variant="primary" icon="refresh-cw" onClick={() => location.reload()}>
+          Reload
+        </Button>
+      </StatePanel>
+    </main>
+  );
+}
+const NotFound = () => (
+  <StatePanel art="missing" title="This page does not exist" text="Pick an area on the left to carry on." />
+);
+
+export const routes: RouteObject[] = [
+  {
+    element: <Shell />,
+    errorElement: <Crashed />,
+    children: [
+      { index: true, element: <Navigate to="/chat" replace /> },
+      { path: 'chat', element: <Chat /> },
+      { path: 'settings', element: <Settings /> },
+      { path: '*', element: <NotFound /> },
+    ],
+  },
+];
+let router: ReturnType<typeof createBrowserRouter> | undefined;
+
+export function App() {
+  const { signedIn, theme } = useAppSelector((s) => s.session);
+  useEffect(() => {
+    document.documentElement.dataset['theme'] = theme;
+    localStorage.setItem('lumi.theme', theme);
+  }, [theme]);
+  return signedIn ? <RouterProvider router={(router ??= createBrowserRouter(routes))} /> : <Connect />;
+}
