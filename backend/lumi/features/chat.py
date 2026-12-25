@@ -140,7 +140,7 @@ def _done(cards: list[dict[str, Any]]) -> str:
     return "[Already done with tools: " + "; ".join(done) + "]" if done else ""
 
 
-async def _file_text(upload_id: str) -> str:
+async def _file_text(upload_id: str, ctx: gateway.Ctx) -> str:
     row = db.one("SELECT * FROM uploads WHERE id=?", upload_id)
     if not row or not row["path"]:
         return ""
@@ -148,15 +148,15 @@ async def _file_text(upload_id: str) -> str:
         body = await asyncio.to_thread(extract.text, Path(row["path"]), 100_000)
     except Exception:
         return f"(The file {row['name']} could not be read.)"
-    return agent.outside(body, row["name"])
+    return agent.outside(body, row["name"], ctx)
 
 
-async def history(chat_id: str, until: str) -> list[BaseMessage]:
+async def history(chat_id: str, until: str, ctx: gateway.Ctx) -> list[BaseMessage]:
     rows = db.rows("SELECT * FROM messages WHERE chat_id=? AND rowid<=(SELECT rowid FROM messages WHERE id=?) ORDER BY rowid DESC LIMIT ?", chat_id, until, HISTORY)  # fmt: skip
     out: list[BaseMessage] = []
     for m in map(public, reversed(rows)):
         if m["role"] == "user":
-            parts = [m["text"], *[await _file_text(f["id"]) for f in m["files"]]]
+            parts = [m["text"], *[await _file_text(f["id"], ctx) for f in m["files"]]]
             out.append(HumanMessage("\n\n".join(p for p in parts if p)))
         elif text := "\n\n".join(filter(None, [m["text"].rstrip(), _done(m["cards"])])):
             out.append(AIMessage(text))
@@ -175,7 +175,8 @@ async def _write(m: db.Row, going_on: bool) -> None:
     status, error = "finished", None
     try:
         who = assistants.load(m["assistant"])
-        messages = await history(m["chat_id"], m["id"])
+        ctx = gateway.Ctx("chat", who["name"], m["chat_id"], message_id=m["id"], model=who["model"])
+        messages = await history(m["chat_id"], m["id"], ctx)
         if going_on:
             messages.append(HumanMessage(CONTINUE))
         question = next(
@@ -187,7 +188,7 @@ async def _write(m: db.Row, going_on: bool) -> None:
             "",
         )
         more = [t for add in context if (t := await asyncio.to_thread(add, question, who["name"]))]
-        ctx = gateway.Ctx("chat", who["name"], m["chat_id"], message_id=m["id"], model=who["model"])
+        ctx.asked = question.split("<outside", 1)[0].strip()
         await agent.run(
             [agent.system(who["name"], who["instructions"], more), *messages],
             who["tools"],

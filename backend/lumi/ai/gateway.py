@@ -41,6 +41,8 @@ class Ctx:
     workflow_id: str = ""
     model: str = ""
     dry: bool = False
+    asked: str = ""  # what the user wrote, shown when an action needs a yes
+    tainted: bool = False  # a text from outside held hidden instructions
 
 
 class NoModel(ApiError):
