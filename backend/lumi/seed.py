@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import random
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -140,6 +141,9 @@ def write_files(now: datetime) -> dict[str, Path]:
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, "utf-8")
+        if "draft" in path.name.lower():  # drafts are older than what replaced them
+            old = path.stat().st_mtime - 50 * 86400
+            os.utime(path, (old, old))
     return {"alpha": root / "Work/Alpha", "beacon": root / "Work/Beacon", "personal": root / "Personal"}
 
 

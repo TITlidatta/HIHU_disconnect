@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS question_runs(
 """
 SIZE, OVERLAP = 900, 150
 MAX_FILES = 20_000
-RANKER = 2  # raise this when the ranking changes, so the quality chart can say what changed
+RANKER = 3  # raise this when the ranking changes, so the quality chart can say what changed
 
 
 # ---- indexing ----
@@ -257,7 +257,7 @@ def recover() -> None:
 
 # ---- search ----
 WORD = re.compile(r"\w+", re.U)
-SMALL = set("the a an and or of to in on for is are was were be been do does did what which who whom how when where why it its this that with by from at as my our your i we you me about has have had can could will would should".split())  # fmt: skip
+SMALL = set("the a an and or of to in on for is are was were be been do does did what which who whom how when where why it its this that with by from at as my our your i we you me about has have had over under before after away than then into out up down can could will would should".split())  # fmt: skip
 _cache: dict[str, Any] = {}
 
 
@@ -281,7 +281,7 @@ def search(query: str, limit: int = 6) -> list[dict[str, Any]]:
     wanted = list(dict.fromkeys(words_of(query)))
     if not wanted:
         return []
-    match = " OR ".join(f'"{w}"' + ("*" if len(w) > 3 else "") for w in wanted)
+    match = " OR ".join(f'"{w}"' + ("*" if len(w) > 4 else "") for w in wanted)
     by_word = [
         r["rowid"]
         for r in db.rows(
@@ -318,8 +318,8 @@ def search(query: str, limit: int = 6) -> list[dict[str, Any]]:
         )
         r["score"] = (
             rank[r["id"]] * 8
-            + 0.8 * len(hit) / len(wanted)
-            + 0.6 * by_meaning.get(r["id"], 0)
+            + 0.4 * len(hit) / len(wanted)
+            + 1.0 * by_meaning.get(r["id"], 0)
             + (0.03 if r["modified"] == newest else 0)
         )
     rows.sort(key=lambda r: -r["score"])

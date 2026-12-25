@@ -1,5 +1,5 @@
 /* Two small hand-drawn charts. One series, one colour, a tooltip, keyboard reading, and the same numbers as a table. */
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import s from './chart.module.scss';
 import { LinkButton } from './kit';
 
@@ -13,9 +13,21 @@ type Props = {
   children?: ReactNode;
 };
 
-const W = 640;
 const H = 220;
 const PAD = { left: 52, right: 16, top: 14, bottom: 28 };
+
+/** The drawing is as wide as its card, so text keeps its size. */
+function useWidth() {
+  const ref = useRef<HTMLElement>(null);
+  const [width, setWidth] = useState(640);
+  useEffect(() => {
+    if (!ref.current || typeof ResizeObserver === 'undefined') return;
+    const o = new ResizeObserver(([e]) => e && setWidth(Math.max(200, Math.round(e.contentRect.width))));
+    o.observe(ref.current);
+    return () => o.disconnect();
+  }, []);
+  return [ref, width] as const;
+}
 
 /** Round steps for the axis: 1, 2 or 5 times a power of ten. */
 export function ticks(max: number, count = 4) {
@@ -37,16 +49,17 @@ export function LineChart({
   const id = useId();
   const [at, setAt] = useState<number | null>(null);
   const [table, setTable] = useState(false);
+  const [box, W] = useWidth();
   const axis = ticks(Math.max(...points.map((p) => p.value), ...(band?.map((b) => b.high) ?? [0])));
   const top = axis.at(-1)!;
   const x = (i: number) =>
     PAD.left + (points.length < 2 ? 0.5 : i / (points.length - 1)) * (W - PAD.left - PAD.right);
   const y = (v: number) => H - PAD.bottom - (v / top) * (H - PAD.top - PAD.bottom);
-  const every = Math.ceil(points.length / 8);
+  const every = Math.ceil(points.length / Math.max(2, Math.floor(W / 75)));
   const line = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`).join('');
   const chosen = at === null ? null : points[at];
   return (
-    <figure className={s.figure} aria-labelledby={id}>
+    <figure className={s.figure} aria-labelledby={id} ref={box}>
       <figcaption id={id}>
         <strong>{title}</strong>
         <LinkButton onClick={() => setTable(!table)}>{table ? 'Show chart' : 'Show table'}</LinkButton>

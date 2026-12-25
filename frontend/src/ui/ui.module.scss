@@ -293,6 +293,7 @@
 
 .card {
   @include card;
+  @include stack(12px);
   padding: 18px 20px;
   min-width: 0;
 }
@@ -300,7 +301,6 @@
   @include row(12px);
   justify-content: space-between;
   flex-wrap: wrap;
-  margin-bottom: 12px;
   h2 {
     @include text(15px, 22px, 700);
   }
@@ -501,6 +501,7 @@
   padding: 14px 18px;
 }
 .linkBtn {
+  align-self: flex-start;
   border: 0;
   padding: 0;
   background: none;
