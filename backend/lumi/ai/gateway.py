@@ -42,6 +42,7 @@ class Ctx:
     model: str = ""
     dry: bool = False
     asked: str = ""  # what the user wrote, shown when an action needs a yes
+    on_undo: Callable[[dict[str, Any]], None] | None = None  # a workflow remembers how to take steps back
     tainted: bool = False  # a text from outside held hidden instructions
 
 

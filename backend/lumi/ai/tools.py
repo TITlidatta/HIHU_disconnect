@@ -566,6 +566,27 @@ UNDO_ONLY = {
         lambda a: f"Remove {a.path}",
     ),
 }
+
+
+class Free(BaseModel):
+    """Input for a tool from another program. It is checked against that tool's own schema."""
+
+    model_config = {"extra": "allow"}
+
+
+def fit(schema: dict[str, Any], args: BaseModel) -> dict[str, Any]:
+    import jsonschema
+
+    values = args.model_dump()
+    try:
+        jsonschema.validate(values, schema)
+    except jsonschema.ValidationError as e:
+        raise ValueError(f"The input is not valid: {e.message[:300]}") from None
+    except jsonschema.SchemaError:
+        raise ValueError("The tool describes its input in a way that is not valid") from None
+    return values
+
+
 # Features add tools that depend on what the user set up (plug-ins, outside servers).
 extra: list[Callable[[], dict[str, Tool]]] = []
 
