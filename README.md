@@ -5,7 +5,7 @@ Your data stays in one folder on your disk. Only the text an AI request needs go
 
 ## Start
 
-You need [Python 3.11+](https://www.python.org/downloads/), [Node.js 22+](https://nodejs.org) and a current browser.
+You need [Python 3.11+](https://www.python.org/downloads/), [Node.js 22.18+](https://nodejs.org) and a current browser.
 
 ```
 python start.py --seed
