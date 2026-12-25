@@ -48,10 +48,13 @@
   }
 }
 .help {
-  columns: 2;
-  column-gap: 28px;
   max-height: 60vh;
   overflow: auto;
+  > div {
+    columns: 2;
+    column-gap: 28px;
+    padding: 6px;
+  }
   section {
     margin-bottom: 18px;
     break-inside: avoid;

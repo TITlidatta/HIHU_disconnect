@@ -31,12 +31,12 @@ const pages: [string, string, IconName, string][] = [
   ['/quality', 'Quality, crash reports and backup', 'badge-check', 'health'],
 ];
 
-/** Every word must be somewhere in the text. Hits at the beginning of the name come first. */
+/** Every typed word must begin a word of the text. Hits at the beginning of the name come first. */
 export function rank(q: string, label: string, more = '') {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const [name, all] = [label.toLowerCase(), `${label} ${more}`.toLowerCase()];
-  if (!words.every((w) => all.includes(w))) return 0;
-  return name.startsWith(words[0] ?? '') ? 3 : words.every((w) => name.includes(w)) ? 2 : 1;
+  const typed = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const [name, all] = [` ${label.toLowerCase()}`, ` ${label} ${more}`.toLowerCase()];
+  if (!typed.every((w) => all.includes(` ${w}`))) return 0;
+  return name.startsWith(` ${typed[0] ?? ''}`) ? 3 : typed.every((w) => name.includes(` ${w}`)) ? 2 : 1;
 }
 
 export default function Palette({ onClose, onHelp }: { onClose: () => void; onHelp: () => void }) {
@@ -169,23 +169,25 @@ export function Shortcuts({ onClose }: { onClose: () => void }) {
       onClose={onClose}
     >
       <div className={s.help} tabIndex={0} role="region" aria-label="All shortcuts" data-autofocus>
-        {help.map((g) => (
-          <section key={g.title}>
-            <h3>{g.title}</h3>
-            <dl>
-              {g.keys.map(([keys, what]) => (
-                <div key={what}>
-                  <dt>
-                    {keys.map((k) => (
-                      <Kbd key={k}>{k}</Kbd>
-                    ))}
-                  </dt>
-                  <dd>{what}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
+        <div>
+          {help.map((g) => (
+            <section key={g.title}>
+              <h3>{g.title}</h3>
+              <dl>
+                {g.keys.map(([keys, what]) => (
+                  <div key={what}>
+                    <dt>
+                      {keys.map((k) => (
+                        <Kbd key={k}>{k}</Kbd>
+                      ))}
+                    </dt>
+                    <dd>{what}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
+        </div>
       </div>
     </Dialog>
   );

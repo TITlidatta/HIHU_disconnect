@@ -37,8 +37,8 @@ const open = () =>
     </>,
   );
 
-it('finds words anywhere, and names that begin with them first', () => {
-  expect([rank('no', 'Notes'), rank('cost', 'Usage & cost'), rank('night', 'Dark theme', 'night'), rank('x', 'Notes')]).toEqual([3, 2, 1, 0]);
+it('finds words by their beginning, and names that begin with them first', () => {
+  expect([rank('no', 'Notes'), rank('cost', 'Usage & cost'), rank('night', 'Dark theme', 'night'), rank('ro', 'Approvals')]).toEqual([3, 2, 1, 0]);
 }); // prettier-ignore
 
 it('jumps to a screen with the keyboard alone', async () => {
