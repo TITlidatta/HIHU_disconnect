@@ -139,7 +139,8 @@ export default function Chat() {
   const [send] = useSendMessageMutation();
   const [remove] = useDeleteChatMutation();
   const [chosen, choose] = useState<{ chat: string | undefined; assistant: string } | null>(null);
-  const assistant = chosen?.chat === id ? chosen!.assistant : (open.currentData?.assistant ?? 'personal');
+  const assistant =
+    chosen && chosen.chat === id ? chosen.assistant : (open.currentData?.assistant ?? 'personal');
 
   const begin = async (text: string, files: Message['files']) => {
     const c = await add(assistant);

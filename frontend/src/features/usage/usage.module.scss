@@ -1,0 +1,41 @@
+.col {
+  @include stack;
+  min-width: 0;
+}
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  @include narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  > div {
+    @include card;
+    padding: 14px 18px;
+  }
+  small {
+    display: block;
+    @include text(12.5px, 18px);
+    color: var(--text-2);
+  }
+  strong {
+    @include text(21px, 30px, 700);
+  }
+}
+.detail {
+  @include stack(4px);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-sunken);
+  @include text(12.5px, 20px);
+  > div {
+    @include row(8px);
+    flex-wrap: wrap;
+  }
+}

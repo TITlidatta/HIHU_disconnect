@@ -44,12 +44,12 @@ function backend(messages: Message[]) {
     http.get(`${API}/assistants`, () => HttpResponse.json({ items: [personal] })),
   );
 }
-const open = () =>
+const open = (path = '/chat/c1') =>
   show(
     <Routes>
       <Route path="/chat/:id?" element={<Chat />} />
     </Routes>,
-    '/chat/c1',
+    path,
   );
 beforeEach(() => waits.splice(0, waits.length, 10, 10, 10));
 
@@ -194,4 +194,39 @@ it('shows costs to the last digit', () => {
     '$0.123456789',
     '$0.00',
   ]);
+});
+
+it('starts a new chat with the first message, and keeps the text when sending fails', async () => {
+  backend([message({ id: 'u', role: 'user', text: 'Hello Lumi' }), message({ text: 'Hi Meera' })]);
+  let up = false;
+  server.use(
+    http.post(`${API}/chats`, () =>
+      up
+        ? HttpResponse.json(chat([]), { status: 201 })
+        : HttpResponse.json({ error: { code: 'x', message: 'Not now.', hint: '' } }, { status: 400 }),
+    ),
+    http.post(`${API}/chats/c1/messages`, () =>
+      HttpResponse.json(
+        {
+          message: message({ id: 'u', role: 'user', text: 'Hello Lumi' }),
+          reply: message({ status: 'streaming' }),
+        },
+        { status: 201 },
+      ),
+    ),
+    http.get(
+      `${API}/replies/r1/stream`,
+      () => new HttpResponse(sse({ seq: 1, type: 'end', message: message({ text: 'Hi Meera' }) })),
+    ),
+  );
+  const user = userEvent.setup();
+  open('/chat');
+  const box = await screen.findByLabelText('Message');
+  await user.type(box, 'Hello Lumi{Enter}');
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled());
+  expect(box).toHaveValue('Hello Lumi');
+  up = true;
+  await user.click(screen.getByRole('button', { name: 'Send' }));
+  expect(await screen.findByText('Hi Meera')).toBeVisible();
+  expect(screen.getByLabelText('Message')).toHaveValue('');
 });

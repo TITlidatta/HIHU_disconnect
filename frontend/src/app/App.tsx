@@ -12,6 +12,8 @@ const Tasks = lazy(() => import('@/features/tasks/Tasks'));
 const Notes = lazy(() => import('@/features/notes/Notes'));
 const NoteHistory = lazy(() => import('@/features/notes/NoteHistory'));
 const Calendar = lazy(() => import('@/features/calendar/Calendar'));
+const Models = lazy(() => import('@/features/models/Models'));
+const Usage = lazy(() => import('@/features/usage/Usage'));
 const Jobs = lazy(() => import('@/features/jobs/Jobs'));
 const Schedule = lazy(() => import('@/features/jobs/Schedule'));
 const Files = lazy(() => import('@/features/files/Files'));
@@ -49,6 +51,8 @@ export const routes: RouteObject[] = [
       { path: 'jobs', element: <Jobs /> },
       { path: 'jobs/schedule', element: <Schedule /> },
       { path: 'files', element: <Files /> },
+      { path: 'usage', element: <Usage /> },
+      { path: 'models', element: <Models /> },
       { path: 'settings', element: <Settings /> },
       { path: '*', element: <NotFound /> },
     ],

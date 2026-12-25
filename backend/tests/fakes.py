@@ -53,7 +53,18 @@ class FakeModel(BaseChatModel):
         return Form(self, schema)
 
     def _generate(self, messages: list[BaseMessage], *_: Any, **__: Any) -> ChatResult:
-        return ChatResult(generations=[ChatGeneration(message=AIMessage("x"))])
+        step = self.script.next(messages, self.name_)
+        if isinstance(step, Exception):
+            raise step
+        return ChatResult(
+            generations=[
+                ChatGeneration(
+                    message=AIMessage(
+                        str(step), usage_metadata=USAGE, response_metadata={"stop_reason": "end_turn"}
+                    )
+                )
+            ]
+        )
 
     def _stream(self, *_: Any, **__: Any) -> Iterator[ChatGenerationChunk]:
         raise NotImplementedError

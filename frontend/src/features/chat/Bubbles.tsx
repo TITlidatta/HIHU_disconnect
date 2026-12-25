@@ -128,7 +128,7 @@ export const Reply = memo(function Reply({
       <div className={s.bubble} data-lost={dropped}>
         {now.text ? (
           <div dir="auto">
-            <Markdown text={now.text}>{writing && <span className={s.cursor} aria-hidden="true" />}</Markdown>
+            <Markdown text={now.text} writing={writing} />
           </div>
         ) : (
           writing && (

@@ -65,3 +65,24 @@
   color: var(--idle-text);
   @include text(11.5px, 19px);
 }
+/* The cursor sits right behind the last word, also inside a list. */
+@mixin cursor {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--focus);
+  animation: blink 1s steps(2) infinite;
+}
+.writing > :last-child:not(ul, ol, pre)::after,
+.writing > :is(ul, ol):last-child > li:last-child::after,
+.writing > pre:last-child code::after {
+  @include cursor;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

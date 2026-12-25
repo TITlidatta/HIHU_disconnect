@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import functools
 import operator
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from typing import Annotated, Any, TypedDict
 
 from langchain_core.messages import AIMessage, BaseMessage, SystemMessage, ToolMessage
@@ -103,9 +104,7 @@ async def run(
                 )
                 continue
             args = masker.deep(args, masker.unmask)
-            on_card: Callable[[dict[str, Any]], None] = lambda c, key=call["id"]: (
-                report.card(key, c) if tool_shows(c) else None
-            )  # noqa: E731
+            on_card = functools.partial(report.card, call["id"])
             done = await gate.perform(tool, args, ctx, on_card)
             text = outside(done.text, tool.label) if tool.outside and done.ok else done.text
             out.append(ToolMessage(text, tool_call_id=call["id"], status="success" if done.ok else "error"))
@@ -131,6 +130,3 @@ async def run(
     last = next((m for m in reversed(final["messages"]) if isinstance(m, AIMessage)), None)
     return masker.unmask(gateway.text_of(last)) if last else ""
 
-
-def tool_shows(card: dict[str, Any]) -> bool:
-    return bool(card.get("title"))
