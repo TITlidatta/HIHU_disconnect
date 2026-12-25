@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { asProblem, call } from '@/api/http';
 import { whenWords } from '@/lib/datetime';
 import { useZone } from '@/lib/hooks';
+import { saveFile } from '@/lib/save';
 import { useToast } from '@/store';
 import { Dialog } from '@/ui/Dialog';
 import { Icon } from '@/ui/Icon';
@@ -75,13 +76,8 @@ function Presentations() {
   };
   const save = async (p: Presentation) => {
     try {
-      const file = await (await call(`/presentations/${p.id}/page`)).blob();
-      const link = Object.assign(document.createElement('a'), {
-        href: URL.createObjectURL(file),
-        download: `${p.title.replace(/[^\w -]+/g, '').trim() || 'presentation'}.html`,
-      });
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      const name = p.title.replace(/[^\w -]+/g, '').trim() || 'presentation';
+      await saveFile(`/presentations/${p.id}/page`, `${name}.html`);
     } catch (e) {
       wrong(e);
     }

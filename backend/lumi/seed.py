@@ -340,7 +340,7 @@ def _calls(now: datetime) -> None:
                 "calls", id=db.new_id("k"), at=clock.iso(when), purpose=purpose, assistant=who, message_id="", run_id="", workflow_id="", model=model,
                 status="ok", error="", **usage, cost_nano=models.cost(model, usage), ms=rng.randint(1800, 9000),
             )  # fmt: skip
-    audit.write("Lumi", "Example data loaded", "Allowed", detail=json.dumps({"calls": "example costs"}))
+    audit.write("Lumi", "Example data loaded", "Allowed", detail="Includes four weeks of example costs")
 
 
 def _documents(places: dict[str, Path]) -> None:

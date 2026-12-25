@@ -55,23 +55,44 @@ def check_content(path: Path) -> None:
         raise Unsafe("Blocked: the content is not text")
 
 
+VOID = {"br", "img", "hr", "meta", "link", "input", "col", "area", "base", "wbr", "source", "track", "embed"}
+INVISIBLE = re.compile(
+    r"display:\s*none|visibility:\s*hidden|font-size:\s*[012](px|pt)?\s*(;|$)|(?<!-)color:\s*(white|#fff(fff)?\b)|opacity:\s*0(\.0+)?\s*(;|$)"
+)
+
+
 class _Html(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.out: list[str] = []
         self.skip = 0
+        self.open: list[tuple[str, bool]] = []
 
-    def handle_starttag(self, tag: str, attrs: object) -> None:
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag not in VOID:
+            # Text a reader cannot see is kept, but marked, so nobody is fooled by it.
+            style = (dict(attrs).get("style") or "").lower()
+            hidden = bool(INVISIBLE.search(style)) and not any(h for _, h in self.open)
+            self.open.append((tag, hidden))
+            if hidden:
+                self.out.append("[hidden text: ")
         self.skip += tag in ("script", "style")
         if tag in ("p", "br", "div", "li", "tr", "h1", "h2", "h3"):
             self.out.append("\n")
 
     def handle_endtag(self, tag: str) -> None:
+        if any(t == tag for t, _ in self.open):
+            while self.open:
+                last, hidden = self.open.pop()
+                if hidden:
+                    self.out.append("]")
+                if last == tag:
+                    break
         self.skip -= tag in ("script", "style") and self.skip > 0
 
     def handle_data(self, data: str) -> None:
         if not self.skip:
-            self.out.append(data)
+            self.out.append(data.replace("]", ")") if any(h for _, h in self.open) else data)
 
 
 def html_text(html: str) -> str:

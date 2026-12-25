@@ -22,6 +22,10 @@ const Assistants = lazy(() => import('@/features/assistants/Assistants'));
 const Meetings = lazy(() => import('@/features/assistants/Meetings'));
 const Present = lazy(() => import('@/features/assistants/Present'));
 const Memory = lazy(() => import('@/features/memory/Memory'));
+const Approvals = lazy(() => import('@/features/safety/Approvals'));
+const Rules = lazy(() => import('@/features/safety/Rules'));
+const Audit = lazy(() => import('@/features/safety/Audit'));
+const Privacy = lazy(() => import('@/features/safety/Privacy'));
 const Models = lazy(() => import('@/features/models/Models'));
 const Usage = lazy(() => import('@/features/usage/Usage'));
 const Jobs = lazy(() => import('@/features/jobs/Jobs'));
@@ -70,6 +74,10 @@ export const routes: RouteObject[] = [
       { path: 'assistants', element: <Assistants /> },
       { path: 'assistants/meetings/:id?', element: <Meetings /> },
       { path: 'assistants/present', element: <Present /> },
+      { path: 'approvals', element: <Approvals /> },
+      { path: 'rules', element: <Rules /> },
+      { path: 'audit', element: <Audit /> },
+      { path: 'privacy', element: <Privacy /> },
       { path: 'memory', element: <Memory /> },
       { path: 'usage', element: <Usage /> },
       { path: 'models', element: <Models /> },

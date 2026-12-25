@@ -1,4 +1,4 @@
-"""One command to install, build and start Lumi:  python start.py [--seed] [--port 8000]
+"""One command to install, build and start Lumi:  python start.py [--seed] [--port 8000] [--restore export.zip]
 
 Nothing outside this folder is changed. The second start skips the finished steps.
 """
@@ -32,6 +32,12 @@ def changed(stamp: Path, sources: list[Path]) -> str | None:
     return None if stamp.exists() and stamp.read_text() == now else now
 
 
+def arguments() -> list[str]:
+    """Paths are meant from where the user stands, but the backend starts in its own folder."""
+    args = sys.argv[1:]
+    return [str(Path(a).resolve()) if i and args[i - 1] in ("--restore", "--data-dir") else a for i, a in enumerate(args)]
+
+
 def main() -> None:
     if sys.version_info < (3, 11):
         sys.exit("Lumi needs Python 3.11 or newer.")
@@ -58,7 +64,7 @@ def main() -> None:
         run(npm, "run", "build", cwd=FRONTEND)
         stamp.write_text(now)
     try:
-        sys.exit(subprocess.run([str(PYTHON), "-m", "lumi", *sys.argv[1:]], cwd=BACKEND).returncode)
+        sys.exit(subprocess.run([str(PYTHON), "-m", "lumi", *arguments()], cwd=BACKEND).returncode)
     except KeyboardInterrupt:
         print("\nLumi stopped.")
 

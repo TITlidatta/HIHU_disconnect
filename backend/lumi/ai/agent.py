@@ -12,7 +12,7 @@ from langgraph.graph import END, START, StateGraph
 
 from .. import clock, config
 from ..timeutil import to_local, zone_abbr
-from . import gate, gateway, tools
+from . import gate, gateway, injection, tools
 from .gateway import Ctx
 from .pii import Masker
 
@@ -56,8 +56,17 @@ def system(name: str, instructions: str, extra: Sequence[str] = ()) -> SystemMes
     ])  # fmt: skip
 
 
-def outside(text: str, source: str) -> str:
+def outside(text: str, source: str, ctx: Ctx | None = None) -> str:
+    """Marks text from outside as information, without the instructions that may hide in it."""
+    text, found = injection.guard(text, source, ctx.assistant if ctx else "")
+    if ctx and found:
+        ctx.tainted = True
     return f'<outside source="{source}">\n{text.replace("</outside", "< /outside")}\n</outside>'
+
+
+def _source(tool: tools.Tool, args: dict[str, Any]) -> str:
+    path = str(args.get("path") or "")
+    return path.replace("\\", "/").rsplit("/", 1)[-1] or tool.label
 
 
 async def run(
@@ -106,7 +115,7 @@ async def run(
             args = masker.deep(args, masker.unmask)
             on_card = functools.partial(report.card, call["id"])
             done = await gate.perform(tool, args, ctx, on_card)
-            text = outside(done.text, tool.label) if tool.outside and done.ok else done.text
+            text = outside(done.text, _source(tool, args), ctx) if tool.outside and done.ok else done.text
             out.append(ToolMessage(text, tool_call_id=call["id"], status="success" if done.ok else "error"))
         return {"messages": out}
 

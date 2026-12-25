@@ -99,7 +99,7 @@ def _numbered(w: runs.Work) -> str:
         for i, x in enumerate(lines, 1)
     )
     w.show_input(text)
-    return agent.outside(text, "transcript")
+    return agent.outside(text, "the transcript", w.ctx)
 
 
 async def _ask(w: runs.Work, schema: type[Any], task: str) -> Any:

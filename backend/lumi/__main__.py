@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+from pathlib import Path
 
 import uvicorn
 
@@ -16,10 +17,16 @@ def main() -> None:
     p.add_argument("--port")
     p.add_argument("--data-dir")
     p.add_argument("--seed", action="store_true", help="load the demo data (only into an empty Lumi)")
+    p.add_argument("--restore", metavar="ZIP", help="fill an empty data folder from an export")
     args = p.parse_args()
     cfg = config.load({"port": args.port, "data_dir": args.data_dir})
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     logging.getLogger("lumi").setLevel(cfg.get("log_level").upper())
+    if args.restore:
+        from .features.privacy import restore
+
+        print(restore(Path(args.restore), cfg.data_dir))
+        cfg = config.load({"port": args.port, "data_dir": args.data_dir})
     if args.seed:
         from .seed import load_seed
 

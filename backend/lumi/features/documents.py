@@ -422,7 +422,7 @@ async def _draft(w: Work) -> Work:
     extra = "\n\nThe user has already decided:\n" + "\n".join(notes) if notes else ""
     messages = [
         SystemMessage(ASK + extra),
-        HumanMessage(f"{agent.outside(text, 'documents')}\n\nQuestion: {w['question']}"),
+        HumanMessage(f"{agent.outside(text, 'your documents')}\n\nQuestion: {w['question']}"),
     ]
     return {"draft": await gateway.structured(Draft, messages, gateway.Ctx("documents", "Documents"))}
 

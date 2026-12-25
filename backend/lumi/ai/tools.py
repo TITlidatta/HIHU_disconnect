@@ -42,6 +42,7 @@ class Tool:
     say: Callable[[Any], str] = field(default=lambda a: "")
     # Text from outside (files, mails, web tools) may carry hidden instructions.
     outside: bool = False
+    preview: Callable[[Any], str] | None = None  # a detail for the approval, such as the time
     schema: dict[str, Any] | None = None  # tools from other programs bring their own
 
     def spec(self) -> dict[str, Any]:

@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { api } from '@/api/api';
 import { forgetToken } from '@/api/connection';
@@ -6,6 +6,7 @@ import { useStatusQuery } from '@/api/system';
 import { cx } from '@/lib/cx';
 import { ago } from '@/lib/datetime';
 import { usd } from '@/lib/money';
+import { useDryRunMutation } from '@/features/safety/api';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { signedOut } from '@/store/session';
 import { useLayer } from '@/ui/Dialog';
@@ -17,6 +18,8 @@ import { current, navGroups } from './nav';
 import s from './shell.module.scss';
 import { Notifier } from './Notifier';
 import { Toasts } from './Toasts';
+
+const ApprovalPopup = lazy(() => import('@/features/safety/ApprovalDialog'));
 
 /** Polls often while work is running or the link is down, calmly otherwise. */
 export function useStatus() {
@@ -98,6 +101,7 @@ export function Shell() {
   const link = useAppSelector((x) => x.session.link);
   const status = useStatus();
   const main = useRef<HTMLElement>(null);
+  const [dryRun] = useDryRunMutation();
   const title = current(pathname)?.label ?? 'Lumi';
 
   // The new page title is announced, and keyboard focus starts at the content.
@@ -132,6 +136,9 @@ export function Shell() {
           'Documents',
           'Approvals',
           'Workflows',
+          'Rules',
+          'Audit',
+          'Privacy',
         ]),
       );
     }
@@ -148,7 +155,7 @@ export function Shell() {
       dispatch(signedOut());
     },
     howToFix: () => void navigate('/settings#llm-key'),
-    dryRunOff: () => undefined,
+    dryRunOff: () => void dryRun(false),
   });
 
   return (
@@ -210,6 +217,11 @@ export function Shell() {
       </main>
       <Toasts />
       <Notifier />
+      {Boolean(data?.pending_approvals) && (
+        <Suspense>
+          <ApprovalPopup />
+        </Suspense>
+      )}
     </div>
   );
 }

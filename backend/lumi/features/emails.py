@@ -112,15 +112,15 @@ async def write_draft(mail_id: str, data: Wish) -> dict[str, Any]:
         for add in chat.context
         if (t := await asyncio.to_thread(add, m["subject"] + " " + m["body"][:300], WHO))
     ]
+    ctx = gateway.Ctx("email", WHO, scope=f"mail{mail_id}")
     ask = [
         f"From: {m['name']}\nSubject: {m['subject']}",
-        agent.outside(m["body"], "email"),
+        agent.outside(m["body"], f"the mail “{m['subject']}”", ctx),
         agent.outside(facts, "documents"),
         f"The user is {config.current.get('user_name')}.",
     ]
     if data.wish.strip():
         ask.append(f"The user wants this in the reply: {data.wish.strip()}")
-    ctx = gateway.Ctx("email", WHO, scope=f"mail{mail_id}")
     message, _ = await gateway.stream(
         [SystemMessage("\n\n".join([HEAD, *known])), HumanMessage("\n\n".join(ask))], ctx
     )

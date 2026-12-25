@@ -10,7 +10,7 @@ import { Icon } from './Icon';
 import s from './markdown.module.scss';
 
 const inApp =
-  /^\/(chat|tasks|notes|calendar|files|documents|jobs|runs|workflows|assistants|usage|settings)(\/[\w\-/?=&%.@:]*)?$/;
+  /^\/(chat|tasks|notes|calendar|files|documents|jobs|runs|workflows|assistants|approvals|rules|audit|privacy|memory|models|usage|settings)(\/[\w\-/?=&%.@:]*)?$/;
 
 const Blocked = ({ children }: { children?: ReactNode }) => (
   <>

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { Route, Routes } from 'react-router';
 import type { Note } from '@/features/notes/api';
 import Notes from '@/features/notes/Notes';
@@ -59,7 +59,6 @@ describe('windowed list', () => {
     ]);
   });
   it('draws a small part of 10,000 rows, and End reaches the last one', () => {
-    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} }); // prettier-ignore
     const started = performance.now();
     render(
       <WindowedList
@@ -87,7 +86,6 @@ describe('windowed list', () => {
 });
 
 it('a save that fails is kept, retried, and a lost race can be combined', async () => {
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} }); // prettier-ignore
   const note: Note = {
     id: 'n1',
     title: 'Plan',
