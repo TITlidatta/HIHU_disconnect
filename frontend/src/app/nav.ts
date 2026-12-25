@@ -19,7 +19,8 @@ export const navGroups: NavItem[][] = [
   [
     { to: '/jobs', label: 'Jobs', icon: 'timer', badge: 'active_jobs' },
     { to: '/runs', label: 'Runs', icon: 'git-branch' },
-    { to: '/assistants', label: 'Assistants', icon: 'bot' },
+    { to: '/workflows', label: 'Workflows', icon: 'workflow' },
+    { to: '/assistants', label: 'Assistants', icon: 'bot', also: ['/ask'] },
   ],
   [
     { to: '/approvals', label: 'Approvals', icon: 'shield-check', badge: 'pending_approvals' },

@@ -45,6 +45,8 @@ def answer(messages: list, model: str) -> object:
     last = messages[-1]
     if str(messages[0].content).startswith("You answer questions from the user's own documents"):
         return from_documents(last.content)
+    if str(messages[0].content).startswith("You decide which"):
+        return who(str(messages[0].content), str(last.content))
     if (form := by_task(str(messages[0].content))) is not None:
         return form
     text = last.content if isinstance(last.content, str) else ""
@@ -107,6 +109,22 @@ def by_task(head: str) -> object:
     if "Compare two things remembered" in head:
         return {"relation": "different", "merged": ""}
     return None
+
+
+def who(head: str, text: str) -> dict:
+    """Two assistants for a request about the week, nobody for a flight, otherwise the personal one."""
+    if "flight" in text:
+        return {"picks": [], "missing": "Lumi has no tool that can book flights."}
+    if "week" in text:
+        ids = re.findall(r"^- (\S+): ", head, re.M)
+        return {
+            "picks": [
+                {"assistant": ids[0], "part": "Sort out my week", "why": "needs events and tasks"},
+                {"assistant": ids[1], "part": "what the plan says", "why": "answers from what it knows"},
+            ],
+            "missing": "",
+        }
+    return {"picks": [{"assistant": "personal", "part": text.strip()[10:60], "why": "can use every tool"}], "missing": ""}  # fmt: skip
 
 
 def from_documents(text: str) -> dict:

@@ -1,0 +1,22 @@
+{
+  "id": "invoice-checker",
+  "name": "Invoice checker",
+  "description": "Adds up the lines of an invoice and says whether the total is right.",
+  "version": "1.0",
+  "tools": [
+    {
+      "name": "check_invoice",
+      "label": "Check invoice",
+      "description": "Checks the arithmetic of an invoice. Give the text of the invoice. Each line may hold a quantity, a price and an amount, and one line holds the total.",
+      "kind": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "description": "The whole text of the invoice" }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

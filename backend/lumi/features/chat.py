@@ -191,7 +191,7 @@ async def _write(m: db.Row, going_on: bool) -> None:
         ctx.asked = question.split("<outside", 1)[0].strip()
         await agent.run(
             [agent.system(who["name"], who["instructions"], more), *messages],
-            who["tools"],
+            assistants.tools_of(who),
             ctx,
             box,
             pii.Masker(m["chat_id"]),
@@ -326,7 +326,7 @@ async def send(chat_id: str, data: MessageIn) -> dict[str, Any]:
     chat = _chat(chat_id)
     _busy(chat_id)
     assistant = data.assistant or chat["assistant"]
-    assistants.load(assistant)
+    assistants.usable(assistant)
     now, mine, reply = clock.iso(), db.new_id("g"), db.new_id("g")
     with db.tx():
         db.insert(

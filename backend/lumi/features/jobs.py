@@ -5,7 +5,9 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from collections import Counter
 from collections.abc import Awaitable, Callable
+from contextvars import ContextVar
 from datetime import datetime, timedelta
 from typing import Any, Literal
 
@@ -48,6 +50,9 @@ class Job:
 
 Handler = Callable[[Job], Awaitable[str | None]]
 handlers: dict[str, Handler] = {}
+_mine: ContextVar[int] = ContextVar("job", default=0)
+_parked: Counter[int] = Counter()  # jobs that only wait for the user
+
 running: dict[int, asyncio.Task[None]] = {}
 
 
@@ -61,6 +66,12 @@ def handler(kind: str) -> Callable[[Handler], Handler]:
         return fn
 
     return add
+
+
+def parked(on: bool) -> None:
+    """A job that waits for an answer gives its place in the queue to others."""
+    if job_id := _mine.get():
+        _parked[job_id] += 1 if on else -1
 
 
 def add(kind: str, title: str, detail: str = "", *, priority: int = 1, run_at: datetime | None = None, link: str = "", tries: int = 5, **payload: Any) -> int:  # fmt: skip
@@ -87,6 +98,7 @@ def finish(job_id: int, status: str, **values: Any) -> None:
 
 async def _work(row: db.Row) -> None:
     job = Job(row)
+    _mine.set(job.id)
     try:
         note = await handlers[row["kind"]](job)
         finish(job.id, "finished", progress=1, note=note or "", error="")
@@ -109,13 +121,14 @@ async def _work(row: db.Row) -> None:
             finish(job.id, "failed", error=why, run_at=clock.iso(clock.now() + wait))
     finally:
         running.pop(job.id, None)
+        _parked.pop(job.id, None)
 
 
 def start_due() -> list[asyncio.Task[None]]:
     """Start as many due jobs as the limit allows. High priority first, then the oldest."""
     if db.get_kv("jobs_paused", False):
         return []
-    free = config.current.get("max_parallel_jobs") - len(running)
+    free = config.current.get("max_parallel_jobs") - sum(_parked[i] <= 0 for i in running)
     if free <= 0:
         return []
     started = []

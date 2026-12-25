@@ -64,3 +64,22 @@
 .diff .none {
   background: repeating-linear-gradient(135deg, transparent 0 6px, var(--border) 6px 7px);
 }
+
+.one {
+  padding: 12px 14px;
+  p {
+    min-height: 20px;
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    @include mono;
+  }
+  ins {
+    color: var(--ok-text);
+    text-decoration: none;
+    font-weight: 700;
+  }
+  del {
+    color: var(--bad-text);
+  }
+}

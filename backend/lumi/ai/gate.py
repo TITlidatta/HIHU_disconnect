@@ -134,4 +134,6 @@ async def perform(
     card = {**base, **(done.card or {}), "status": "done"}
     on_card(card)
     audit.write(who, base["title"], "Approved by you" if approved else "Allowed", rule, link=card["link"])
+    if done.undo and ctx.on_undo:
+        ctx.on_undo({**done.undo, "title": base["title"]})
     return Outcome(done.text, True, card, done.undo)
