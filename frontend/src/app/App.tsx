@@ -8,6 +8,9 @@ import { Shell } from './Shell';
 
 const Settings = lazy(() => import('@/features/settings/Settings'));
 const Chat = lazy(() => import('@/features/chat/Chat'));
+const Tasks = lazy(() => import('@/features/tasks/Tasks'));
+const Notes = lazy(() => import('@/features/notes/Notes'));
+const NoteHistory = lazy(() => import('@/features/notes/NoteHistory'));
 
 function Crashed() {
   return (
@@ -35,6 +38,9 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <Navigate to="/chat" replace /> },
       { path: 'chat', element: <Chat /> },
+      { path: 'tasks/:id?', element: <Tasks /> },
+      { path: 'notes/:id?', element: <Notes /> },
+      { path: 'notes/:id/history', element: <NoteHistory /> },
       { path: 'settings', element: <Settings /> },
       { path: '*', element: <NotFound /> },
     ],

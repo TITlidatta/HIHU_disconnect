@@ -9,6 +9,10 @@ export type NavItem = {
 };
 export const navGroups: NavItem[][] = [
   [{ to: '/chat', label: 'Chat', icon: 'message-square' }],
+  [
+    { to: '/tasks', label: 'Tasks', icon: 'list-checks' },
+    { to: '/notes', label: 'Notes', icon: 'sticky-note' },
+  ],
   [{ to: '/settings', label: 'Settings', icon: 'settings' }],
 ];
 export const allNav = () => navGroups.flat();

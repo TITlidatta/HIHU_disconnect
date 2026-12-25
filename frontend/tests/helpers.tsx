@@ -16,6 +16,7 @@ export const statusHandler = (over: Partial<Status> = {}) =>
   http.get(`${API}/status`, () => HttpResponse.json({ ...status, ...over }));
 
 export function show(ui: ReactNode, path = '/') {
+  localStorage.setItem('lumi.address', '127.0.0.1:8000');
   const store = makeStore();
   const view = render(
     <Provider store={store}>
