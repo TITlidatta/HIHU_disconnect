@@ -11,7 +11,7 @@ from typing import Any
 
 from . import clock, config, db
 from .ai import models
-from .features import audit, calendar, documents, files, notes, reminders, tasks
+from .features import audit, calendar, documents, files, meetings, notes, reminders, runs, tasks
 from .timeutil import to_local
 
 ZONE = "Asia/Kolkata"
@@ -172,6 +172,8 @@ def load_seed() -> bool:
         _reminders(now, monday)
         _calls(now)
         _documents(places)
+        _meetings(now)
+        _memories(now)
     return True
 
 
@@ -350,3 +352,86 @@ def _documents(places: dict[str, Path]) -> None:
         ("Which partners have not confirmed the webhooks?", "14 of 19"), ("How large is the deposit for the flat?", "90,000 INR"),
     ):  # fmt: skip
         documents.add_question(documents.Expected(question=question, expected=expected))
+
+
+PAST = (
+    ("Alpha kick-off", 35, 44, "Rollback owner", "Meera: Who owns the rollback?\nRohan: Not decided yet.\nNeha: I start with the partner list.\nMeera: Fine.", "The team planned the first weeks. Nobody owns the rollback yet."),
+    ("Helio sync", 21, 38, "Rollback owner", "Priya: Will the shop be down?\nRohan: At most four hours.\nPriya: Who do we call if it fails?\nMeera: We name someone next week.", "Helio accepts four hours of downtime. The contact for a rollback is still open."),
+    ("Beacon review", 7, 41, "Weather data", "Neha: The error is down to eleven percent.\nMeera: What about rainy days?\nNeha: We need a second weather source.\nMeera: Let us compare two.", "The forecast is better. Rainy days stay the weak spot, a second weather source will be compared."),
+)  # fmt: skip
+
+
+def _finished(meeting_id: str, title: str, held: datetime, outputs: dict[str, tuple[object, str]]) -> None:
+    run_id = runs.create(
+        "meeting", f"Meeting notes: {title}", {"meeting": meeting_id}, f"/assistants/meetings/{meeting_id}"
+    )
+    for n, (key, (output, text)) in enumerate(outputs.items()):
+        db.run(
+            "UPDATE run_steps SET status='done', output=?, text=?, ms=? WHERE run_id=? AND key=?",
+            json.dumps(output),
+            text,
+            700 + 800 * (n % 4),
+            run_id,
+            key,
+        )
+    db.update(
+        "runs",
+        run_id,
+        status="done",
+        started_at=clock.iso(held + timedelta(hours=1)),
+        finished_at=clock.iso(held + timedelta(hours=1, seconds=12)),
+    )
+    db.update("meetings", meeting_id, run_id=run_id)
+
+
+def _meetings(now: datetime) -> None:
+    for title, days, minutes, topic, talk, summary in PAST:
+        held, meeting_id = now - timedelta(days=days), db.new_id("m")
+        lines = meetings.lines_of(talk)
+        people = list(dict.fromkeys(x["who"] for x in lines))
+        db.insert(
+            "meetings",
+            id=meeting_id,
+            title=title,
+            held_at=clock.iso(held),
+            text=talk,
+            people=people,
+            minutes=minutes,
+            created_at=clock.iso(held),
+        )
+        _finished(meeting_id, title, held, {
+            "read": ({"characters": len(talk)}, f"{len(talk)} characters"), "split": ({"lines": lines, "people": people}, f"{len(lines)} lines by {len(people)} people"),
+            "decisions": ([], "No decisions."), "actions": ([], "No actions."),
+            "trends": ([{"name": topic, "decided": False, "line": 1}], f"{topic}: still open"), "summary": ({"text": summary}, summary), "save": ({"added": 0}, "0 added to Tasks"),
+        })  # fmt: skip
+
+
+def _memories(now: datetime) -> None:
+    facts = (
+        ("Prefers meetings after 11:00", "active", "", "chat", "Plan my week", "Please don't put anything before 11 if you can help it.", {"Calendar assistant": 6}, [], 40),
+        ("Works in IST, travels to Zurich often", "active", "", "you", "", "", {"Personal assistant": 11, "Calendar assistant": 3}, ["Works in IST", "Is in Zurich every few weeks"], 60),
+        ("Manager of the Alpha migration", "active", "", "chat", "Alpha plan changes", "I run the Alpha migration.", {"Personal assistant": 3}, [], 20),
+        ("Prefers short answers", "conflict", "", "chat", "Beacon forecast", "Keep it short, please.", {}, [], 12),
+        ("Likes detailed summaries", "conflict", "", "chat", "Meeting notes", "I like the detailed summary better.", {}, [], 9),
+        ("Phone number ends with 42", "dropped", "too old, not used for 180 days", "mail", "", "", {}, [], 200),
+    )  # fmt: skip
+    ids = []
+    for text, status, reason, source, title, quote, used, merged, days in facts:
+        ids.append(db.new_id("y"))
+        at_ = clock.iso(now - timedelta(days=days))
+        db.insert(
+            "memories",
+            id=ids[-1],
+            text=text,
+            status=status,
+            reason=reason,
+            source=source,
+            source_title=title,
+            quote=quote,
+            used_by=used,
+            merged=merged,
+            created_at=at_,
+            updated_at=at_,
+        )
+    db.update("memories", ids[3], conflict_with=ids[4])
+    db.update("memories", ids[4], conflict_with=ids[3])

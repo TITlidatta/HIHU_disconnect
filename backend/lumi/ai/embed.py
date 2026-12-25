@@ -49,6 +49,11 @@ def vectors(texts: list[str]) -> np.ndarray | None:
     return np.asarray(out, dtype=np.float32)
 
 
+def loaded() -> bool:
+    """True when vectors come at once, without waiting for the model to load."""
+    return _model is not None
+
+
 def retry() -> None:
     """Forget an earlier failure, for example after the internet came back."""
     global problem
