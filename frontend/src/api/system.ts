@@ -37,10 +37,19 @@ export const systemApi = api.injectEndpoints({
       providesTags: ['Status'],
     }),
     settings: b.query<{ items: Setting[] }, void>({ query: () => '/settings', providesTags: ['Settings'] }),
+    screenCrashed: b.mutation<unknown, { error: string; screen: string }>({
+      query: (body) => ({ url: '/health/crash', method: 'POST', body }),
+    }),
     saveSettings: b.mutation<{ items: Setting[] }, Record<string, string | null>>({
       query: (values) => ({ url: '/settings', method: 'PUT', body: { values } }),
       invalidatesTags: (r) => (r ? ['Settings', 'Status', 'Events', 'Usage'] : []),
     }),
   }),
 });
-export const { useStatusQuery, useLazyStatusQuery, useSettingsQuery, useSaveSettingsMutation } = systemApi;
+export const {
+  useStatusQuery,
+  useLazyStatusQuery,
+  useSettingsQuery,
+  useSaveSettingsMutation,
+  useScreenCrashedMutation,
+} = systemApi;

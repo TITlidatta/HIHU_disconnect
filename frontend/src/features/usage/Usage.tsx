@@ -7,6 +7,7 @@ import { Bars, LineChart } from '@/ui/Chart';
 import { Badge, Card, kit, LinkButton, Notice, PageHead, Pagination, Segmented } from '@/ui/kit';
 import { Loaded, StatePanel } from '@/ui/states';
 import { useMessageCostsQuery, useUsageQuery, type MessageCost } from './api';
+import { UsageTabs } from './UsageTabs';
 import s from './usage.module.scss';
 
 function Tries({ m }: { m: MessageCost }) {
@@ -112,6 +113,7 @@ export default function Usage() {
   return (
     <div className={s.col}>
       <PageHead title="Usage & cost" sub="Everything the models cost, down to a single message">
+        <UsageTabs at="usage" />
         <Segmented
           label="Period"
           value={days}

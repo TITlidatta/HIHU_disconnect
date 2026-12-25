@@ -29,7 +29,7 @@ export const navGroups: NavItem[][] = [
     { to: '/memory', label: 'Memory', icon: 'brain' },
   ],
   [
-    { to: '/usage', label: 'Usage & cost', icon: 'coins' },
+    { to: '/usage', label: 'Usage & cost', icon: 'coins', also: ['/quality'] },
     { to: '/models', label: 'Models', icon: 'cpu' },
     { to: '/settings', label: 'Settings', icon: 'settings' },
   ],
