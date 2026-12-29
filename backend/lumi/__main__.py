@@ -36,7 +36,7 @@ def main() -> None:
     port = cfg.get("port")
     print(f"\n  Lumi is at http://127.0.0.1:{port}\n  Your access token is LUMI_TOKEN in {config.ENV_FILE}\n")
     if not cfg.api_key:
-        print("  ANTHROPIC_API_KEY is empty in that file. Everything except the AI parts will work.\n")
+        print("  AICP_API_KEY is empty in that file. Everything except the AI parts will work.\n")
     uvicorn.run(create_app(cfg), host="127.0.0.1", port=port, log_level="warning")
 
 

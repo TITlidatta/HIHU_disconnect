@@ -339,7 +339,7 @@ def _reminders(now: datetime, monday: int) -> None:
 def _calls(now: datetime) -> None:
     """Four weeks of example costs, marked as examples, so the charts and the forecast have something to show."""
     rng = random.Random(7)
-    kinds = [("chat", "Personal assistant", "claude-opus-5-6", 9000, 700), ("chat", "Calendar assistant", "claude-sonnet-5-6", 5000, 300),
+    kinds = [("chat", "Personal assistant", "claude-opus-5-6", 9000, 700), ("chat", "Calendar assistant", "claude-sonnet-5-5", 5000, 300),
              ("documents", "Documents", "claude-opus-5-6", 14000, 500), ("meeting", "Meeting notes", "claude-opus-5-6", 11000, 2200)]  # fmt: skip
     for days in range(28, 0, -1):
         busy = 0.35 if (now - timedelta(days=days)).weekday() >= 5 else 1.0

@@ -25,16 +25,17 @@ class Model:
     long_output: int = 0
 
 
+# Only models the gateway key may call. Lumi stores the plain name; the gateway wants the provider in front.
+PROVIDER = "@anthropic/"
 CATALOG = [
     Model("claude-opus-5-6", "Claude Opus 5.6", 4000, 20000, 200, 1_000_000),
-    Model("claude-sonnet-5-6", "Claude Sonnet 5.6", 2000, 10000, 100, 1_000_000),
     Model("claude-haiku-5-5", "Claude Haiku 5.5", 100, 500, 10, 1_000_000, 64_000, 100_000, 500, 2500),
     Model("claude-fable-5-2", "Claude Fable 5.2", 8000, 40000, 200, 1_000_000),
     Model("claude-opus-5-5", "Claude Opus 5.5", 4000, 20000, 200, 1_000_000),
     Model("claude-sonnet-5-5", "Claude Sonnet 5.5", 2000, 10000, 100, 1_000_000),
 ]
 BY_ID = {m.id: m for m in CATALOG}
-DEFAULT_ORDER = ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"]
+DEFAULT_ORDER = ["claude-opus-5-6", "claude-sonnet-5-5", "claude-haiku-5-5"]
 
 
 def order(first: str = "") -> list[str]:

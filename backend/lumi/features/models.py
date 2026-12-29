@@ -58,7 +58,7 @@ async def _test_call(model_id: str) -> tuple[bool, str]:
         answer = await asyncio.wait_for(
             llm.ainvoke([HumanMessage("Answer with the word ok.")]), CHECK_SECONDS
         )
-        if answer.response_metadata.get("stop_reason") == "refusal":
+        if gateway.declined(answer):
             raise gateway.Refused("The model declined to answer")
         gateway._book(ctx, model_id, "ok", started, dict(getattr(answer, "usage_metadata", None) or {}))
         return True, f"answered in {time.monotonic() - started:.1f} s"
@@ -117,13 +117,13 @@ def set_order(data: Order) -> dict[str, Any]:
 
 @router.post("/models/refresh")
 async def refresh() -> dict[str, Any]:
-    """Asks Anthropic which models this key may use."""
+    """Asks the gateway which models this key may use."""
     if not gateway.ready():
         raise ApiError(
             400,
             "no_key",
-            "There is no Anthropic API key yet.",
-            "Add ANTHROPIC_API_KEY to .env and restart Lumi.",
+            "There is no AI gateway key yet.",
+            "Add AICP_API_KEY to .env and restart Lumi.",
         )
     try:
         found = await asyncio.wait_for(available_ids(), CHECK_SECONDS)
@@ -137,7 +137,7 @@ async def refresh() -> dict[str, Any]:
 
 
 async def available_ids() -> set[str]:
-    from anthropic import AsyncAnthropic
+    from openai import AsyncOpenAI
 
-    async with AsyncAnthropic(api_key=config.current.api_key, max_retries=1) as client:
-        return {m.id async for m in client.models.list(limit=100)}
+    async with AsyncOpenAI(api_key=config.current.api_key, base_url=config.AI_URL, max_retries=1) as client:
+        return {m.id.removeprefix(models.PROVIDER) async for m in client.models.list()}

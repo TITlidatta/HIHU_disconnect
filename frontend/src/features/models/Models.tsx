@@ -123,7 +123,7 @@ export default function Models() {
             <>
               {items[0]?.status === 'no_key' && (
                 <Notice tone="warn" icon="key-round" boxed>
-                  <strong>There is no API key yet.</strong> Add ANTHROPIC_API_KEY to the .env file and restart
+                  <strong>There is no API key yet.</strong> Add AICP_API_KEY to the .env file and restart
                   Lumi.
                 </Notice>
               )}

@@ -63,7 +63,7 @@ class FakeModel(BaseChatModel):
             generations=[
                 ChatGeneration(
                     message=AIMessage(
-                        str(step), usage_metadata=USAGE, response_metadata={"stop_reason": "end_turn"}
+                        str(step), usage_metadata=USAGE, response_metadata={"finish_reason": "stop"}
                     )
                 )
             ]
@@ -95,7 +95,7 @@ class FakeModel(BaseChatModel):
         if broken:
             raise broken
         yield ChatGenerationChunk(
-            message=AIMessageChunk(content="", tool_call_chunks=calls, usage_metadata=USAGE, response_metadata={"stop_reason": "tool_use" if calls else "end_turn"})
+            message=AIMessageChunk(content="", tool_call_chunks=calls, usage_metadata=USAGE, response_metadata={"finish_reason": "tool_calls" if calls else "stop"})
         )  # fmt: skip
 
 
@@ -107,7 +107,7 @@ class Form:
         step = self.model.script.next(messages, self.model.name_)
         if isinstance(step, Exception):
             raise step
-        raw = AIMessage("", usage_metadata=USAGE, response_metadata={"stop_reason": "end_turn"})
+        raw = AIMessage("", usage_metadata=USAGE, response_metadata={"finish_reason": "stop"})
         return {
             "raw": raw,
             "parsed": self.schema.model_validate(step) if isinstance(step, dict) else None,

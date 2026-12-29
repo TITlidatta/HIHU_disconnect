@@ -156,7 +156,7 @@ def test_plugin_cannot_leave_its_folder(api: TestClient, tmp_path: Path) -> None
     for name in ATTACKS:
         assert "may not" in run(name), (name, run(name))
     assert run("fine") == "hi" and secret.read_text("utf-8") == "private"
-    assert "ANTHROPIC" not in run("env") and "LUMI" not in run("env") and "PATH" not in run("env")
+    assert "AICP" not in run("env") and "LUMI" not in run("env") and "PATH" not in run("env")
     assert api.delete("/api/plugins/bad").status_code == 200 and not (plugins.home() / "bad").exists()
 
 

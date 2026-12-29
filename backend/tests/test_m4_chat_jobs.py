@@ -74,7 +74,7 @@ def test_a_broken_answer_is_dropped_and_a_failed_model_falls_back(api: TestClien
     assert (end["status"], end["text"], end["model"]) == (
         "finished",
         "From the second model",
-        "claude-sonnet-5-6",
+        "claude-sonnet-5-5",
     )
     assert [t["status"] for t in api.get(f"/api/replies/{reply['id']}").json()["tries"]] == [
         "dropped",
@@ -89,7 +89,7 @@ def test_all_models_failing_is_explained(api: TestClient, model: Script) -> None
     assert end["status"] == "failed" and end["error"]["code"] == "all_models_failed"
     assert [t["model"] for t in end["error"]["tries"]] == [
         "claude-opus-5-6",
-        "claude-sonnet-5-6",
+        "claude-sonnet-5-5",
         "claude-haiku-5-5",
     ]
 
@@ -113,7 +113,7 @@ def test_replies_cut_by_a_restart_are_never_finished(api: TestClient) -> None:
 def test_daily_limit_and_missing_key(api: TestClient, model: Script, cfg: config.Config) -> None:
     db.insert("calls", id="k", at=clock.iso(), purpose="chat", assistant="Personal assistant", message_id="", run_id="", workflow_id="", model="m", status="ok", error="", input_tokens=0, output_tokens=0, cost_nano=2_000_000_000, ms=1)  # fmt: skip
     assert events(api, ask(api, "Hi")["id"])[-1]["message"]["error"]["code"] == "daily_limit"
-    cfg.env.pop("ANTHROPIC_API_KEY")
+    cfg.env.pop("AICP_API_KEY")
     assert events(api, ask(api, "Hi", "tasks")["id"])[-1]["message"]["error"]["code"] == "no_key"
 
 

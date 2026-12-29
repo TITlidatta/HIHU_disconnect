@@ -1,7 +1,7 @@
 # Lumi
 
 A personal assistant that runs on your own computer: tasks, notes, calendar, files, chat, documents, assistants and workflows.
-Your data stays in one folder on your disk. Only the text an AI request needs goes to Anthropic, and only when you use an AI part.
+Your data stays in one folder on your disk. Only the text an AI request needs goes to the Deloitte AI gateway (`aicp.us.deloitte.com`), which passes it to Claude, and only when you use an AI part.
 
 ## Start
 
@@ -16,7 +16,7 @@ needs the internet and can take ten minutes or more. Later starts take seconds.
 
 1. Open the address it prints, normally <http://127.0.0.1:8000>.
 2. Open the new file `.env` in this folder. Copy the value of `LUMI_TOKEN` into the Connect screen.
-3. For the AI parts, add an [Anthropic API key](https://console.anthropic.com) as `ANTHROPIC_API_KEY` in the same file and start again.
+3. For the AI parts, add your generated gateway key as `AICP_API_KEY` in the same file and start again.
    Without a key everything else works, and Lumi says which parts need it.
 4. In **Settings**, set your name, time zone and monthly budget.
 
@@ -55,7 +55,7 @@ Prices are in `backend/lumi/ai/models.py`; compare them with [Anthropic's prices
 | "Token rejected"                   | Copy `LUMI_TOKEN` from `.env` again. Restart Lumi if you changed it                            |
 | "Not reachable"                    | Lumi is not running. Start it; the page reconnects by itself                                   |
 | The port is in use                 | `python start.py --port 8010`, and open that address                                           |
-| "LLM key missing"                  | Fill in `ANTHROPIC_API_KEY` in `.env` and start again                                          |
+| "LLM key missing"                  | Fill in `AICP_API_KEY` in `.env` and start again                                          |
 | Search in documents finds only exact words | The search model (about 90 MB) could not be downloaded from Hugging Face. Go online and restart |
 | Lost or broken data                | Daily copies of the last 7 days are in `data/backups`. Stop Lumi, move `lumi.db`, `lumi.db-wal` and `lumi.db-shm` out of `data`, and copy one there as `lumi.db` |
 

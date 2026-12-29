@@ -63,11 +63,11 @@ class Refused(Exception):
 
 
 def real_model(model_id: str, max_tokens: int) -> BaseChatModel:
-    from langchain_anthropic import ChatAnthropic
+    from langchain_openai import ChatOpenAI
 
-    return ChatAnthropic(
-        model=model_id, max_tokens=max_tokens, api_key=config.current.api_key,
-        timeout=config.current.get("model_timeout"), max_retries=1, stream_usage=True,
+    return ChatOpenAI(
+        model=models.PROVIDER + model_id, max_tokens=max_tokens, api_key=config.current.api_key, base_url=config.AI_URL,
+        timeout=config.current.get("model_timeout"), max_retries=1, stream_usage=True, use_responses_api=False,
     )  # fmt: skip
 
 
@@ -97,6 +97,11 @@ def reason(e: BaseException) -> str:
         if "Connect" in name or isinstance(e, OSError)
         else f"Unexpected answer ({name})"
     )
+
+
+def declined(message: BaseMessage) -> bool:
+    finish = message.response_metadata.get("finish_reason")
+    return finish in ("content_filter", "refusal") or bool(message.additional_kwargs.get("refusal"))
 
 
 def text_of(message: BaseMessage) -> str:
@@ -145,8 +150,8 @@ def _book(ctx: Ctx, model: str, status: str, started: float, usage: dict[str, An
 def _check_limits(ctx: Ctx) -> None:
     if not ready():
         raise ApiError(
-            400, "no_key", "There is no Anthropic API key yet.",
-            "Add ANTHROPIC_API_KEY to the .env file and restart Lumi. Everything without AI keeps working.",
+            400, "no_key", "There is no AI gateway key yet.",
+            "Add AICP_API_KEY to the .env file and restart Lumi. Everything without AI keeps working.",
         )  # fmt: skip
     if ctx.assistant:
         limit = round(config.current.get("daily_limit") * 1e9)
@@ -210,11 +215,8 @@ async def stream(
                     on_text(piece)
             if whole is None:
                 raise Refused("The model sent an empty answer")
-            stop = whole.response_metadata.get("stop_reason")
-            if stop == "refusal":
+            if declined(whole):
                 raise Refused("The model declined to answer this")
-            if stop == "schema_enforcement_failed":
-                raise Refused("The model's answer did not fit the expected form")
             if rest := out.rest():
                 on_text(rest)
             calls.append(
@@ -263,7 +265,7 @@ async def structured(
             ask = llm.with_structured_output(schema, method="json_schema", include_raw=True).ainvoke(sent)
             got = await asyncio.wait_for(ask, config.current.get("model_timeout") * 3)
             usage = dict(getattr(got["raw"], "usage_metadata", None) or {})
-            if got["raw"].response_metadata.get("stop_reason") in ("refusal", "schema_enforcement_failed"):
+            if declined(got["raw"]):
                 raise Refused("The model declined to answer this")
             if got["parsed"] is None:
                 raise Refused("The model's answer did not fit the expected form")

@@ -173,10 +173,10 @@ export default function Settings() {
         {status && !status.llm_key && (
           <div id="llm-key">
             <Notice tone="warn" icon="key-round" boxed>
-              <strong>Add your Anthropic key</strong>
+              <strong>Add your AI gateway key</strong>
               <ol className={s.list}>
                 <li>Open the .env file in the Lumi folder</li>
-                <li>Paste the key after ANTHROPIC_API_KEY=</li>
+                <li>Paste the key after AICP_API_KEY=</li>
                 <li>Restart the backend</li>
               </ol>
             </Notice>

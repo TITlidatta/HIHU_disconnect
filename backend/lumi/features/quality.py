@@ -285,8 +285,8 @@ def _can_start(kind: str) -> None:
         raise ApiError(
             400,
             "no_key",
-            "There is no Anthropic API key yet.",
-            "Add ANTHROPIC_API_KEY to the .env file and restart Lumi.",
+            "There is no AI gateway key yet.",
+            "Add AICP_API_KEY to the .env file and restart Lumi.",
         )
     if _busy(kind):
         raise ApiError(

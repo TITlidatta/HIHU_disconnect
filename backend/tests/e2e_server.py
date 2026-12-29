@@ -22,7 +22,7 @@ def main() -> None:
         env={
             "LUMI_TOKEN": "e2e-token",
             "LUMI_DATA_DIR": data,
-            "ANTHROPIC_API_KEY": "none",
+            "AICP_API_KEY": "none",
             "LUMI_PORT": str(port),
         }
     )

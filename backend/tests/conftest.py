@@ -19,7 +19,7 @@ TOKEN = "test-token"
 @pytest.fixture
 def cfg(tmp_path: Path) -> config.Config:
     return config.Config(
-        env={"LUMI_TOKEN": TOKEN, "LUMI_DATA_DIR": str(tmp_path / "data"), "ANTHROPIC_API_KEY": "test-key"}
+        env={"LUMI_TOKEN": TOKEN, "LUMI_DATA_DIR": str(tmp_path / "data"), "AICP_API_KEY": "test-key"}
     )
 
 

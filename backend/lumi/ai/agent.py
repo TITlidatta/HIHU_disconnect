@@ -95,7 +95,7 @@ async def run(
             state["messages"], ctx, tools=specs, on_text=on_text, masker=masker
         )
         report.calls(calls)
-        if message.response_metadata.get("stop_reason") in ("max_tokens", "model_context_window_exceeded"):
+        if message.response_metadata.get("finish_reason") == "length":
             raise gateway.Dropped("The reply reached its length limit")
         return {"messages": [message], "rounds": 1}
 

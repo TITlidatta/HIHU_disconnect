@@ -18,12 +18,12 @@ def test_default_changes_only_after_a_working_test_call(api: TestClient, model: 
     assert [c["ok"] for c in r["checks"]] == [True, False, True] and "20 s" in r["checks"][1]["detail"]
     assert api.get("/api/models").json()["items"][2]["status"] == "unavailable"
     r = api.post("/api/models/default", json={"model": "claude-haiku-5-5"}).json()
-    assert r["ok"] and models.order() == ["claude-haiku-5-5", "claude-opus-5-6", "claude-sonnet-5-6"]
+    assert r["ok"] and models.order() == ["claude-haiku-5-5", "claude-opus-5-6", "claude-sonnet-5-5"]
     assert not api.post("/api/models/default", json={"model": "gpt"}).json()["ok"]
 
 
 def test_order_and_refresh(api: TestClient, model: Script, monkeypatch: pytest.MonkeyPatch) -> None:
-    assert api.put("/api/models/order", json={"models": ["claude-sonnet-5-6"]}).status_code == 422
+    assert api.put("/api/models/order", json={"models": ["claude-sonnet-5-5"]}).status_code == 422
     r = api.put("/api/models/order", json={"models": ["claude-opus-5-6", "claude-fable-5-2"]}).json()
     assert [m["id"] for m in r["items"] if m["place"] is not None] == ["claude-opus-5-6", "claude-fable-5-2"]
 
@@ -32,7 +32,7 @@ def test_order_and_refresh(api: TestClient, model: Script, monkeypatch: pytest.M
 
     monkeypatch.setattr(model_routes, "available_ids", ids)
     items = {m["id"]: m["status"] for m in api.post("/api/models/refresh").json()["items"]}
-    assert items["claude-opus-5-6"] == "available" and items["claude-sonnet-5-6"] == "unavailable"
+    assert items["claude-opus-5-6"] == "available" and items["claude-sonnet-5-5"] == "unavailable"
 
 
 def test_costs_add_up_exactly_everywhere(api: TestClient, model: Script) -> None:

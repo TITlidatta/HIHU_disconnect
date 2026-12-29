@@ -17,6 +17,7 @@ from .errors import ApiError
 
 ROOT = Path(__file__).resolve().parents[2]
 ENV_FILE = ROOT / ".env"
+AI_URL = "https://aicp.us.deloitte.com/v1"  # speaks the OpenAI chat completions format
 
 
 @dataclass(frozen=True)
@@ -178,12 +179,12 @@ class Config:
 
     @property
     def api_key(self) -> str:
-        return self.env.get("ANTHROPIC_API_KEY", "").strip()
+        return self.env.get("AICP_API_KEY", "").strip()
 
 
 ENV_TEMPLATE = """# Lumi: the only env file. It is git-ignored, never commit it.
-# Paste your key from https://console.anthropic.com, then restart Lumi.
-ANTHROPIC_API_KEY=
+# Paste your generated key for https://aicp.us.deloitte.com, then restart Lumi.
+AICP_API_KEY=
 # The access token the Connect screen asks for. Created for you; change it if you like.
 LUMI_TOKEN={token}
 # Optional: any setting can be fixed here, for example LUMI_PORT=8000 or LUMI_DATA_DIR=D:/LumiData
@@ -194,7 +195,7 @@ def load(cli: dict[str, Any] | None = None) -> Config:
     if not ENV_FILE.exists():
         ENV_FILE.write_text(ENV_TEMPLATE.format(token=secrets.token_urlsafe(24)), "utf-8")
     from_file = {k: v for k, v in dotenv_values(ENV_FILE).items() if v}
-    outside = {k: v for k, v in os.environ.items() if k.startswith("LUMI_") or k == "ANTHROPIC_API_KEY"}
+    outside = {k: v for k, v in os.environ.items() if k.startswith("LUMI_") or k == "AICP_API_KEY"}
     config = Config(env={**from_file, **{k: v for k, v in outside.items() if v}}, cli=cli or {})
     if not config.token:
         raise SystemExit(f"LUMI_TOKEN is missing. Add a line LUMI_TOKEN=<any long text> to {ENV_FILE}")
